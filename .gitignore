@@ -10,3 +10,5 @@ api/prisma/*.db-journal
 .vscode/
 .idea/
 .vercel/
+.vercel
+.env*
