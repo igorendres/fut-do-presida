@@ -1,0 +1,82 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 210 22% 5%;
+    --foreground: 210 20% 96%;
+
+    --card: 214 26% 9%;
+    --card-foreground: 210 20% 96%;
+
+    --popover: 214 26% 9%;
+    --popover-foreground: 210 20% 96%;
+
+    --primary: 45 100% 48%;
+    --primary-foreground: 210 30% 6%;
+
+    --secondary: 215 20% 15%;
+    --secondary-foreground: 210 20% 96%;
+
+    --muted: 215 20% 14%;
+    --muted-foreground: 215 14% 62%;
+
+    --accent: 215 20% 16%;
+    --accent-foreground: 210 20% 96%;
+
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 98%;
+
+    --border: 216 24% 15%;
+    --input: 216 24% 15%;
+    --ring: 45 100% 48%;
+
+    --radius: 0.75rem;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  html {
+    color-scheme: dark;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+    min-height: 100dvh;
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+  }
+
+  ::selection {
+    @apply bg-primary/30 text-foreground;
+  }
+
+  input[type='number']::-webkit-outer-spin-button,
+  input[type='number']::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+
+  input[type='number'] {
+    -moz-appearance: textfield;
+    appearance: textfield;
+  }
+}
+
+@layer utilities {
+  .pb-safe {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+}

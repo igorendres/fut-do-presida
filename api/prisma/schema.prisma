@@ -1,0 +1,166 @@
+// Fut do Presida — schema base (Postgres / Supabase)
+// Obs.: domínios fechados (position, type, role, status, tier...) usam String
+// + validação Zod em src/schemas/ (mesmo padrão do SQLite original).
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Group {
+  id                    String   @id @default(cuid())
+  name                  String   @unique
+  logoUrl               String?
+  primaryTeamName       String   @default("Branco")
+  primaryTeamColor      String   @default("#FFFFFF")
+  primaryTeamLogoUrl    String?
+  secondaryTeamName     String   @default("Preto")
+  secondaryTeamColor    String   @default("#DAA520")
+  secondaryTeamLogoUrl  String?
+  isActive              Boolean  @default(false)
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+
+  seasons Season[]
+  players Player[]
+  badges  BadgeDefinition[]
+}
+
+model Season {
+  id        String   @id @default(cuid())
+  groupId   String
+  name      String
+  year      Int
+  isActive  Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  group   Group   @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  matches Match[]
+
+  @@unique([groupId, year])
+  @@index([groupId])
+}
+
+model Player {
+  id        String   @id @default(cuid())
+  groupId   String
+  name      String
+  nickname  String?
+  avatarUrl String?
+  position  String // GOL | ZAG | LAT | MEI | ATA
+  type      String   @default("AVULSO") // MENSALISTA | AVULSO
+  role      String   @default("PLAYER") // ADMIN | PLAYER
+  level     Int      @default(3) // 1..5 (usado no balanceamento de times)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  group            Group         @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  matchPlayers     MatchPlayer[]
+  mvpMatches       Match[]       @relation("MatchMvp")
+  antiMvpMatches   Match[]       @relation("MatchAntiMvp")
+  votesGiven       MatchVote[]   @relation("VoteVoter")
+  mvpVotesReceived MatchVote[]   @relation("VoteMvpTarget")
+  antiMvpReceived  MatchVote[]   @relation("VoteAntiMvpTarget")
+
+  @@unique([groupId, name])
+  @@index([groupId])
+}
+
+model Match {
+  id             String    @id @default(cuid())
+  seasonId       String
+  date           DateTime
+  location       String
+  status         String    @default("OPEN") // OPEN | FINISHED
+  whiteScore     Int?
+  blackScore     Int?
+  chronicle      String?
+  mvpPlayerId    String?
+  antiMvpPlayerId String?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  season         Season        @relation(fields: [seasonId], references: [id], onDelete: Cascade)
+  mvpPlayer      Player?       @relation("MatchMvp", fields: [mvpPlayerId], references: [id], onDelete: SetNull)
+  antiMvpPlayer  Player?       @relation("MatchAntiMvp", fields: [antiMvpPlayerId], references: [id], onDelete: SetNull)
+  players        MatchPlayer[]
+  votes          MatchVote[]
+
+  @@index([seasonId])
+  @@index([mvpPlayerId])
+  @@index([antiMvpPlayerId])
+}
+
+model MatchPlayer {
+  id                 String  @id @default(cuid())
+  matchId            String
+  playerId           String
+  team               String // PRIMARY | SECONDARY
+  isGoalkeeper       Boolean @default(false)
+  goals              Int     @default(0)
+  assists            Int     @default(0)
+  goalsConcededAsGk  Int     @default(0)
+
+  match  Match  @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  player Player @relation(fields: [playerId], references: [id], onDelete: Cascade)
+
+  @@unique([matchId, playerId])
+  @@index([playerId])
+}
+
+model MatchVote {
+  id              String   @id @default(cuid())
+  matchId         String
+  voterPlayerId   String
+  mvpTargetId     String?
+  antiMvpTargetId String?
+  createdAt       DateTime @default(now())
+
+  match         Match  @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  voterPlayer   Player @relation("VoteVoter", fields: [voterPlayerId], references: [id], onDelete: Cascade)
+  mvpTarget     Player? @relation("VoteMvpTarget", fields: [mvpTargetId], references: [id], onDelete: SetNull)
+  antiMvpTarget Player? @relation("VoteAntiMvpTarget", fields: [antiMvpTargetId], references: [id], onDelete: SetNull)
+
+  @@unique([matchId, voterPlayerId])
+  @@index([matchId])
+  @@index([voterPlayerId])
+  @@index([mvpTargetId])
+  @@index([antiMvpTargetId])
+}
+
+model BadgeDefinition {
+  id             String   @id @default(cuid())
+  groupId        String
+  name           String
+  scope          String // SEASON | CAREER
+  description    String?
+  ruleType       String
+  ruleThreshold  Int      @default(0)
+  isActive       Boolean  @default(true)
+  sortOrder      Int      @default(0)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  group Group      @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  tiers BadgeTier[]
+
+  @@unique([groupId, name])
+  @@index([groupId])
+}
+
+model BadgeTier {
+  id                String @id @default(cuid())
+  badgeDefinitionId String
+  tier              String // GRAY | BRONZE | SILVER | GOLD | PLATINUM
+  thresholdValue    Int
+
+  badgeDefinition BadgeDefinition @relation(fields: [badgeDefinitionId], references: [id], onDelete: Cascade)
+
+  @@unique([badgeDefinitionId, tier])
+  @@index([badgeDefinitionId])
+}

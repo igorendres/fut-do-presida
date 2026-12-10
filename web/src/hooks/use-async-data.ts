@@ -1,0 +1,59 @@
+import { useCallback, useEffect, useState } from 'react';
+import { DATA_CHANGED_EVENT } from '@/lib/data-events';
+
+type AsyncState<T> = {
+  data: T | null;
+  error: string | null;
+  loading: boolean;
+};
+
+export function useAsyncData<T>(
+  loader: () => Promise<T>,
+  deps: readonly unknown[],
+  options: { enabled?: boolean } = {},
+) {
+  const { enabled = true } = options;
+  const [state, setState] = useState<AsyncState<T>>({ data: null, error: null, loading: enabled });
+  const [reloadKey, setReloadKey] = useState(0);
+
+  const reload = useCallback(() => {
+    setReloadKey((key) => key + 1);
+  }, []);
+
+  useEffect(() => {
+    const handleChange = () => setReloadKey((key) => key + 1);
+    window.addEventListener(DATA_CHANGED_EVENT, handleChange);
+    return () => window.removeEventListener(DATA_CHANGED_EVENT, handleChange);
+  }, []);
+
+  useEffect(() => {
+    if (!enabled) {
+      setState({ data: null, error: null, loading: false });
+      return;
+    }
+
+    let active = true;
+    setState((current) => ({ data: current.data, error: null, loading: true }));
+
+    loader()
+      .then((data) => {
+        if (active) {
+          setState({ data, error: null, loading: false });
+        }
+      })
+      .catch((error: unknown) => {
+        if (!active) {
+          return;
+        }
+        const message = error instanceof Error ? error.message : 'Falha ao carregar dados';
+        setState({ data: null, error: message, loading: false });
+      });
+
+    return () => {
+      active = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [...deps, reloadKey, enabled]);
+
+  return { ...state, reload };
+}
