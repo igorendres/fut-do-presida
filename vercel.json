@@ -1,14 +1,13 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "installCommand": "npm install && npm run build",
-  "builds": [
-    { "src": "api/index.ts", "use": "@vercel/node" },
-    { "src": "web/dist/**", "use": "@vercel/static" }
-  ],
-  "routes": [
-    { "src": "/api", "dest": "api/index.ts" },
-    { "src": "/api/(.*)", "dest": "api/index.ts" },
-    { "src": "/(.*)", "dest": "/web/dist/$1", "check": true },
-    { "src": "/(.*)", "dest": "/web/dist/index.html" }
+  "framework": null,
+  "installCommand": "npm install",
+  "buildCommand": "npm run build",
+  "outputDirectory": "web/dist",
+  "rewrites": [
+    { "source": "/api", "destination": "/api/index" },
+    { "source": "/api/:path*", "destination": "/api/index" },
+    { "source": "/health", "destination": "/api/index" },
+    { "source": "/((?!api/).*)", "destination": "/index.html" }
   ]
 }
