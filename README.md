@@ -1,12 +1,12 @@
 # Fut do Presida
 
-Gerenciador de peladas Fut7 — monorepo `api` + `web`.
+Gerenciador de peladas Fut7 — monorepo `server` + `web` (entry serverless em `api/`).
 
 ## Stack
 
 | App | Stack |
 | --- | --- |
-| `api` | Node.js, TypeScript, Express 5, Zod 4, Prisma 6 + PostgreSQL (Supabase) |
+| `server` | Node.js, TypeScript, Express 5, Zod 4, Prisma 6 + PostgreSQL (Supabase) |
 | `web` | Vite, React 19, TypeScript, Tailwind CSS (dark), shadcn/ui, React Router |
 | Deploy | Vercel (função serverless `/api` + SPA estática) |
 
@@ -17,11 +17,11 @@ npm install
 # npm 12 bloqueia scripts de instalação por padrão:
 npm install-scripts approve @prisma/client prisma @prisma/engines esbuild
 
-cp api/.env.example api/.env   # preencha DATABASE_URL do Supabase
+cp server/.env.example server/.env   # preencha DATABASE_URL do Supabase
 npm run db:setup               # migrate deploy + seed
 ```
 
-`.env` fica em `api/.env`. Banco: projeto **Supabase** (PostgreSQL). O SQLite antigo (`api/prisma/dev.db`) ficou obsoleto e pode ser apagado.
+`.env` fica em `server/.env`. Banco: projeto **Supabase** (PostgreSQL). O SQLite antigo (`server/prisma/dev.db`) ficou obsoleto e pode ser apagado.
 
 ## Scripts
 
@@ -40,7 +40,9 @@ npm run build:web   # só typecheck + build do web
 
 ```
 api/
-  index.ts              # entry serverless da Vercel (exporta o app Express)
+  index.ts              # entry serverless da Vercel (único arquivo em api/; importa de ../server)
+  tsconfig.json         # typecheck do entry
+server/
   prisma/schema.prisma   # Group, Season, Player, Match, MatchPlayer, Achievement
   prisma/migrations/     # migrations PostgreSQL (0_init)
   prisma/seed.ts         # Fut do Presida + Temporada 2026 + 15 jogadores + 4 partidas
@@ -56,7 +58,7 @@ web/
   src/components/layout/ # AppShell, TopHeader, BottomNav (4 abas)
   src/components/ui/     # primitivos shadcn/ui (button, card, badge, avatar)
   src/pages/             # Ranking, Partidas, Estatísticas, Configurações
-vercel.json              # builds (função api + estática web) e rotas
+vercel.json              # installCommand/buildCommand/outputDirectory + rewrites (/api/* -> função, SPA fallback)
 ```
 
 ## Endpoints
@@ -97,7 +99,7 @@ vercel.json              # builds (função api + estática web) e rotas
 ### 1. Supabase (banco de dados)
 1. Crie o projeto em [supabase.com](https://supabase.com) (free tier).
 2. Em **Connect → Database**, copie a **Transaction pooler** (porta `6543`, formato `postgresql://postgres.REF:senha@...pooler.supabase.com:6543/postgres?sslmode=require`).
-3. Preencha `api/.env` (`DATABASE_URL`) e rode localmente:
+3. Preencha `server/.env` (`DATABASE_URL`) e rode localmente:
    ```bash
    npm run db:setup   # cria as tabelas (migration 0_init) + seed
    ```
@@ -110,10 +112,10 @@ vercel.json              # builds (função api + estática web) e rotas
 2. Em **Environment Variables**, adicione:
    - `DATABASE_URL` = mesma string do pooler Supabase
    - `CORS_ORIGIN` = `https://seu-projeto.vercel.app` (opcional; same-origin por padrão)
-3. Deploy. A `installCommand` do `vercel.json` roda `npm install && npm run build`
-   (Prisma generate + `tsc` da API + build do Vite) e depois:
-   - `api/index.ts` vira a função serverless que serve tudo em `/api/*`;
-   - `web/dist/**` vira os arquivos estáticos da SPA (fallback `index.html`).
+3. Deploy. A `installCommand` do `vercel.json` roda `npm install` e a `buildCommand`
+   roda `npm run build` (Prisma generate + `tsc` da API + build do Vite) e depois:
+   - `api/index.ts` (entry único em `/api`) vira a função serverless que serve tudo em `/api/*`;
+   - `web/dist/**` vira os arquivos estáticos da SPA (fallback `index.html` via rewrites).
 4. Rode o seed uma vez no ambiente novo (local com `DATABASE_URL` de produção, ou via SQL Editor).
 
 ### 3. Comandos úteis
@@ -125,7 +127,7 @@ npm run db:migrate   # aplica migrations pendentes
 
 ## Observações
 
-Domínios fechados (`position`, `type`, `role`, `status`, `team`, `tier`) usam `String` no banco e são validados por Zod em `api/src/schemas/enums.ts` (padrão mantido do SQLite para o PostgreSQL).
+Domínios fechados (`position`, `type`, `role`, `status`, `team`, `tier`) usam `String` no banco e são validados por Zod em `server/src/schemas/enums.ts` (padrão mantido do SQLite para o PostgreSQL).
 
 ## Seed
 
