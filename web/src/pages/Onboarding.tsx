@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Loader2, UserPlus, UserRoundCheck, X } from 'lucide-react';
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
 import { z } from 'zod';
@@ -57,7 +57,6 @@ export function OnboardingPage() {
   const [error, setError] = useState<string | null>(null);
   const [linkCandidate, setLinkCandidate] = useState<LinkCandidate | null>(null);
   const [ignoredPlayerId, setIgnoredPlayerId] = useState<string | null>(null);
-  const lastValuesRef = useRef<OnboardingValues | null>(null);
 
   const form = useForm<OnboardingValues>({
     resolver: zodResolver(onboardingSchema),
@@ -65,7 +64,6 @@ export function OnboardingPage() {
   });
 
   async function handleSubmit(values: OnboardingValues) {
-    lastValuesRef.current = values;
     setError(null);
     try {
       await onboard({ ...values, ignorePlayerId: ignoredPlayerId ?? undefined });
@@ -104,8 +102,9 @@ export function OnboardingPage() {
     }
     setIgnoredPlayerId(linkCandidate.playerId);
     setLinkCandidate(null);
-    if (lastValuesRef.current) {
-      await form.handleSubmit(handleSubmit)(lastValuesRef.current);
+    const valid = await form.trigger();
+    if (valid) {
+      await handleSubmit(form.getValues());
     }
   }
 

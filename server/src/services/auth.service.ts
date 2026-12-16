@@ -4,6 +4,17 @@ import * as playerRepository from '../repositories/player.repository.js';
 import type { OnboardingInput } from '../schemas/auth.schema.js';
 import { resolveGroup } from './group.service.js';
 
+// E-mail dummy do histórico importado (ex.: igor@presida.com) não é conta de ninguém:
+// conta como "sem vínculo" e pode ser sobrescrito pelo e-mail real do Google.
+const PLACEHOLDER_EMAIL_DOMAIN = '@presida.com';
+
+function isUnclaimedEmail(email: string | null | undefined): boolean {
+  if (!email) {
+    return true;
+  }
+  return email.trim().toLowerCase().endsWith(PLACEHOLDER_EMAIL_DOMAIN);
+}
+
 export async function getMe(email: string) {
   const group = await resolveGroup();
   const player = await playerRepository.findByGroupAndEmail(group.id, email);
@@ -27,7 +38,7 @@ export async function linkPlayer(email: string, playerId: string) {
   if (currentEmail === email) {
     return player;
   }
-  if (currentEmail) {
+  if (currentEmail && !isUnclaimedEmail(currentEmail)) {
     throw new ConflictError('Este perfil já está vinculado a outra conta');
   }
 
@@ -62,7 +73,7 @@ export async function onboard(email: string, input: OnboardingInput) {
       playerId: candidate.id,
       name: candidate.name,
       position: candidate.position,
-      hasEmail: Boolean(candidate.email),
+      hasEmail: !isUnclaimedEmail(candidate.email),
     });
   }
 
