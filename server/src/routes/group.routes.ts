@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { requireAdmin } from '../lib/auth.js';
 import {
   activateGroup,
   createGroup,
@@ -13,11 +14,12 @@ import { listGroupBadges, updateGroupBadges } from '../controllers/badge.control
 export const groupRoutes = Router();
 
 groupRoutes.get('/', listGroups);
-groupRoutes.post('/', createGroup);
+groupRoutes.post('/', requireAdmin, createGroup);
 groupRoutes.get('/active', getActiveGroup);
 groupRoutes.get('/:id', getGroup);
-groupRoutes.patch('/:id', updateGroup);
+groupRoutes.patch('/:id', requireAdmin, updateGroup);
+// Trocar de grupo é operação do PLAYER: fica sem requireAdmin.
 groupRoutes.patch('/:id/activate', activateGroup);
-groupRoutes.patch('/:id/teams', updateGroupTeams);
+groupRoutes.patch('/:id/teams', requireAdmin, updateGroupTeams);
 groupRoutes.get('/:id/badges', listGroupBadges);
-groupRoutes.put('/:id/badges', updateGroupBadges);
+groupRoutes.put('/:id/badges', requireAdmin, updateGroupBadges);

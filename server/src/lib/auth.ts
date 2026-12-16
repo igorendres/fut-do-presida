@@ -1,6 +1,7 @@
 // Validação de token Bearer (Supabase Auth) e guarda de dono do perfil.
 import type { NextFunction, Request, Response } from 'express';
 import * as playerRepository from '../repositories/player.repository.js';
+import { resolveGroup } from '../services/group.service.js';
 import { ForbiddenError, NotFoundError, UnauthorizedError } from './errors.js';
 import { getSupabaseAdmin } from './supabase.js';
 
@@ -61,6 +62,21 @@ export async function requireOwnPlayer(req: Request, _res: Response, next: NextF
     }
     if (player.email?.trim().toLowerCase() !== auth.email) {
       throw new ForbiddenError('Você só pode editar o próprio perfil');
+    }
+    next();
+  } catch (error) {
+    next(error);
+  }
+}
+
+// Exige papel ADMIN no grupo ativo: PLAYER recebe 403 em rotas administrativas.
+export async function requireAdmin(req: Request, _res: Response, next: NextFunction) {
+  try {
+    const auth = getAuthUser(req);
+    const group = await resolveGroup();
+    const player = await playerRepository.findByGroupAndEmail(group.id, auth.email);
+    if (!player || player.role !== 'ADMIN') {
+      throw new ForbiddenError('Acesso restrito a administradores');
     }
     next();
   } catch (error) {

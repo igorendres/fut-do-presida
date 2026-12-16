@@ -24,7 +24,7 @@ import { TeamsDialog } from '@/components/settings/TeamsDialog';
 import { Card } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useAsyncData } from '@/hooks/use-async-data';
-import { getActiveGroup, getPlayers } from '@/lib/api';
+import { getActiveGroup } from '@/lib/api';
 import { cn } from '@/lib/utils';
 
 type SettingsId = 'profile' | 'teams' | 'badges' | 'matches' | 'players' | 'management' | 'group' | 'logout';
@@ -52,6 +52,7 @@ const ITEMS: SettingsItem[] = [
     description: 'Nomes, cores e escudos 100% customizados',
     icon: Shield,
     tone: 'bg-emerald-500/10 text-emerald-400',
+    adminOnly: true,
   },
   {
     id: 'badges',
@@ -67,6 +68,7 @@ const ITEMS: SettingsItem[] = [
     description: 'Nova partida, submissões e histórico',
     icon: CalendarDays,
     tone: 'bg-primary/10 text-primary',
+    adminOnly: true,
   },
   {
     id: 'players',
@@ -74,6 +76,7 @@ const ITEMS: SettingsItem[] = [
     description: 'Convites, tipo, posição e permissões',
     icon: Users,
     tone: 'bg-sky-500/10 text-sky-400',
+    adminOnly: true,
   },
   {
     id: 'management',
@@ -81,6 +84,7 @@ const ITEMS: SettingsItem[] = [
     description: 'Organização, competição e financeiro',
     icon: Briefcase,
     tone: 'bg-violet-500/10 text-violet-400',
+    adminOnly: true,
   },
   {
     id: 'group',
@@ -100,16 +104,13 @@ const ITEMS: SettingsItem[] = [
 
 export function ConfiguracoesPage() {
   const [openDialog, setOpenDialog] = useState<SettingsId | null>(null);
-  const { player: authPlayer, signOut } = useAuth();
+  const { player: authPlayer, meLoading, meError, signOut } = useAuth();
   const group = useAsyncData(() => getActiveGroup(), []);
-  const players = useAsyncData(() => getPlayers(), []);
 
-  const currentPlayer =
-    players.data?.players.find((player) => player.role === 'ADMIN') ?? players.data?.players.at(0) ?? null;
-  const isAdmin = currentPlayer?.role === 'ADMIN';
+  const isAdmin = authPlayer?.role === 'ADMIN';
   const items = ITEMS.filter((item) => !item.adminOnly || isAdmin);
-  const loading = (group.loading && !group.data) || (players.loading && !players.data);
-  const loadError = group.error ?? players.error;
+  const loading = (group.loading && !group.data) || (meLoading && !authPlayer);
+  const loadError = group.error ?? meError;
   const hasGroup = Boolean(group.data);
 
   function handleItemClick(id: SettingsId) {
@@ -126,14 +127,13 @@ export function ConfiguracoesPage() {
 
   function retryAll() {
     group.reload();
-    players.reload();
   }
 
   return (
     <>
       {loading ? (
         <Card className="divide-y divide-border/70 overflow-hidden">
-          {Array.from({ length: 7 }).map((_, index) => (
+          {Array.from({ length: ITEMS.length }).map((_, index) => (
             <div key={index} className="flex items-center gap-3 px-4 py-3.5">
               <Skeleton className="size-10 rounded-xl" />
               <div className="flex-1 space-y-1.5">
@@ -186,7 +186,7 @@ export function ConfiguracoesPage() {
         open={openDialog === 'profile'}
         onOpenChange={(open) => !open && closeDialog()}
         player={authPlayer}
-        loading={players.loading && !authPlayer}
+        loading={meLoading && !authPlayer}
       />
       <TeamsDialog
         open={openDialog === 'teams'}
@@ -198,7 +198,7 @@ export function ConfiguracoesPage() {
         open={openDialog === 'badges'}
         onOpenChange={(open) => !open && closeDialog()}
         groupId={group.data?.id ?? ''}
-        adminId={isAdmin ? (currentPlayer?.id ?? null) : null}
+        adminId={isAdmin ? (authPlayer?.id ?? null) : null}
       />
       <MatchesDialog open={openDialog === 'matches'} onOpenChange={(open) => !open && closeDialog()} />
       <PlayersDialog open={openDialog === 'players'} onOpenChange={(open) => !open && closeDialog()} />

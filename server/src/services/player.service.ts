@@ -1,4 +1,4 @@
-import { ConflictError, NotFoundError } from '../lib/errors.js';
+import { ConflictError, ForbiddenError, NotFoundError } from '../lib/errors.js';
 import * as playerRepository from '../repositories/player.repository.js';
 import type {
   CreatePlayerInput,
@@ -49,10 +49,25 @@ export async function createPlayer(input: CreatePlayerInput) {
   });
 }
 
+async function assertNotLastAdmin(player: { groupId: string; role: string }) {
+  if (player.role !== 'ADMIN') {
+    return;
+  }
+  const admins = await playerRepository.countAdminsByGroup(player.groupId);
+  if (admins <= 1) {
+    throw new ForbiddenError('O grupo precisa manter pelo menos um administrador');
+  }
+}
+
 export async function updatePlayer(id: string, input: UpdatePlayerInput) {
   const player = await playerRepository.findById(id);
   if (!player) {
     throw new NotFoundError('Jogador não encontrado');
+  }
+
+  // Rebaixar o último ADMIN deixaria o grupo sem gestão.
+  if (input.role === 'PLAYER' && player.role === 'ADMIN') {
+    await assertNotLastAdmin(player);
   }
 
   if (input.name && input.name !== player.name) {
@@ -92,5 +107,6 @@ export async function deletePlayer(id: string) {
     throw new NotFoundError('Jogador não encontrado');
   }
 
+  await assertNotLastAdmin(player);
   await playerRepository.remove(id);
 }

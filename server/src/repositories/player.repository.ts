@@ -43,6 +43,11 @@ export function findByGroupAndName(groupId: string, name: string) {
   return prisma.player.findUnique({ where: { groupId_name: { groupId, name } } });
 }
 
+// Usado para bloquear rebaixar/remover o último ADMIN do grupo.
+export function countAdminsByGroup(groupId: string) {
+  return prisma.player.count({ where: { groupId, role: 'ADMIN' } });
+}
+
 // Vínculo por e-mail (login Google herda histórico). Case-insensitive: e-mails do Google variam em caixa.
 export function findByGroupAndEmail(groupId: string, email: string) {
   return prisma.player.findFirst({

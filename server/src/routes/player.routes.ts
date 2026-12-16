@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import multer from 'multer';
-import { requireAuth, requireOwnPlayer } from '../lib/auth.js';
+import { requireAdmin, requireAuth, requireOwnPlayer } from '../lib/auth.js';
 import { BadRequestError } from '../lib/errors.js';
 import { AVATAR_MAX_BYTES } from '../lib/image.js';
 import {
@@ -29,9 +29,9 @@ const upload = multer({
 export const playerRoutes = Router();
 
 playerRoutes.get('/', listPlayers);
-playerRoutes.post('/', createPlayer);
+playerRoutes.post('/', requireAdmin, createPlayer);
 playerRoutes.get('/:id', getPlayer);
-playerRoutes.patch('/:id', updatePlayer);
+playerRoutes.patch('/:id', requireAdmin, updatePlayer);
 playerRoutes.patch('/:id/profile', requireAuth, requireOwnPlayer, updatePlayerProfile);
 playerRoutes.post('/:id/avatar', requireAuth, requireOwnPlayer, upload.single('file'), uploadPlayerAvatar);
-playerRoutes.delete('/:id', deletePlayer);
+playerRoutes.delete('/:id', requireAdmin, deletePlayer);

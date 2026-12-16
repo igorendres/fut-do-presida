@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { requireAdmin } from '../lib/auth.js';
 import {
   autoBalanceTeams,
   createMatch,
@@ -14,12 +15,12 @@ import { getMatchVotes, submitMatchVote } from '../controllers/vote.controller.j
 export const matchRoutes = Router();
 
 matchRoutes.get('/', listMatches);
-matchRoutes.post('/', createMatch);
+matchRoutes.post('/', requireAdmin, createMatch);
 matchRoutes.get('/:id', getMatch);
-matchRoutes.patch('/:id', updateMatch);
-matchRoutes.patch('/:id/finish', finishMatch);
+matchRoutes.patch('/:id', requireAdmin, updateMatch);
+matchRoutes.patch('/:id/finish', requireAdmin, finishMatch);
 matchRoutes.get('/:id/votes', getMatchVotes);
 matchRoutes.post('/:id/votes', submitMatchVote);
-matchRoutes.put('/:id/teams', setTeams);
-matchRoutes.post('/:id/teams/auto-balance', autoBalanceTeams);
-matchRoutes.delete('/:id', deleteMatch);
+matchRoutes.put('/:id/teams', requireAdmin, setTeams);
+matchRoutes.post('/:id/teams/auto-balance', requireAdmin, autoBalanceTeams);
+matchRoutes.delete('/:id', requireAdmin, deleteMatch);
