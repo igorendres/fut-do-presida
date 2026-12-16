@@ -165,7 +165,7 @@ export function submitMatchVote(id: string, payload: SubmitMatchVotePayload) {
   });
 }
 
-export function getStats(params: { seasonId?: string; month?: string; playerId?: string } = {}) {
+export function getStats(params: { seasonId?: string; month?: string } = {}) {
   return request<StatsResponse>(`/stats${query(params)}`);
 }
 

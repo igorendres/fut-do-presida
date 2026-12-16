@@ -8,7 +8,7 @@ import { PlayersList } from '@/components/stats/PlayersList';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useAsyncData } from '@/hooks/use-async-data';
-import { getActiveGroup, getMatches, getPlayers, getStats } from '@/lib/api';
+import { getActiveGroup, getMatches, getStats } from '@/lib/api';
 import { formatMonthLabel } from '@/lib/format';
 
 export function EstatisticasPage() {
@@ -16,20 +16,15 @@ export function EstatisticasPage() {
   const [month, setMonth] = useState('all');
 
   const group = useAsyncData(() => getActiveGroup(), []);
-  const players = useAsyncData(() => getPlayers(), []);
   const matches = useAsyncData(() => getMatches(seasonId || undefined), [seasonId]);
-
-  const currentPlayer =
-    players.data?.players.find((player) => player.role === 'ADMIN') ?? players.data?.players.at(0);
 
   const stats = useAsyncData(
     () =>
       getStats({
         seasonId: seasonId || undefined,
         month: month === 'all' ? undefined : month,
-        playerId: currentPlayer?.id,
       }),
-    [seasonId, month, currentPlayer?.id],
+    [seasonId, month],
   );
 
   const seasons = group.data?.seasons ?? [];

@@ -41,8 +41,7 @@
     { "name": "Oliveira", "fullName": "Matheus Oliveira", "avatarUrl": "https://lh3.googleusercontent.com/a/ACg8ocKvsl54mgD_B_2jq_a-G-WZa48m7mzp5MsS6H_4YNsDNUI28w=s96-c", "position": "MEI", "stats": { "matches": 1, "wins": 0, "draws": 0, "losses": 1, "goals": 1, "assists": 0 } },
     { "name": "Vitor polent", "fullName": "Vitor Arenda", "avatarUrl": "https://lh3.googleusercontent.com/a/ACg8ocLSt8fVrU18MmHcKryTzdHBzdBLBMs4Oj5C1RvbiXFXef1qaZY=s96-c", "position": "ATA", "stats": { "matches": 1, "wins": 0, "draws": 0, "losses": 1, "goals": 0, "assists": 1 } },
     { "name": "Germano", "fullName": "Germano Guthmann Pesenatto", "avatarUrl": "https://lh3.googleusercontent.com/a/ACg8ocLcuikDYSFJI0oen1oEcy80BmWebDIJrKkhmkP0LgNNiJ7pJQ=s96-c", "position": "MEI", "stats": { "matches": 1, "wins": 0, "draws": 0, "losses": 1, "goals": 0, "assists": 0 } },
-    { "name": "leoza", "fullName": "leonardo zawadzki", "avatarUrl": "https://lh3.googleusercontent.com/a/ACg8ocKbs9F9ZawQb-H9Z3CkxPjaijxRcSUcsNpXdCKbA0sGUoA32P-mBg=s96-c", "position": "ATA", "stats": { "matches": 3, "wins": 0, "draws": 0, "losses": 3, "goals": 2, "assists": 0 } },
-    { "name": "Habkost", "fullName": "Lucas Habkost", "avatarUrl": "https://bkkhcpsaaxzpmmqmpwql.supabase.co/storage/v1/object/public/avatars/00272414-9d6f-4511-a259-f807a3b0af64/avatar.webp?v=1783113986417", "role": "ADMIN" }
+    { "name": "leoza", "fullName": "leonardo zawadzki", "avatarUrl": "https://lh3.googleusercontent.com/a/ACg8ocKbs9F9ZawQb-H9Z3CkxPjaijxRcSUcsNpXdCKbA0sGUoA32P-mBg=s96-c", "position": "ATA", "stats": { "matches": 3, "wins": 0, "draws": 0, "losses": 3, "goals": 2, "assists": 0 } }
   ],
   "matches": [
     {

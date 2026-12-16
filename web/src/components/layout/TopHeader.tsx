@@ -21,8 +21,7 @@ export function TopHeader({ group }: TopHeaderProps) {
   const { player: authPlayer } = useAuth();
   const title = ROUTE_TITLES[pathname] ?? 'Ranking';
   const season = group?.seasons.find((item) => item.isActive);
-  const admin = group?.players.find((player) => player.role === 'ADMIN');
-  const me = authPlayer ?? admin;
+  const me = authPlayer;
 
   return (
     <header className="sticky top-0 z-40 border-b border-border/80 bg-background/85 backdrop-blur-xl">
