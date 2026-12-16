@@ -20,13 +20,13 @@ import { getInitials } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import type { Player, PlayerPosition, PlayerRole, PlayerType } from '@/types/api';
 
-const POSITIONS: PlayerPosition[] = ['GOL', 'ZAG', 'LAT', 'MEI', 'ATA'];
+const POSITIONS: PlayerPosition[] = ['GOL', 'ZAG', 'LAT', 'VOL', 'MEI', 'ATA'];
 const TYPES: PlayerType[] = ['MENSALISTA', 'AVULSO'];
 const ROLES: PlayerRole[] = ['ADMIN', 'PLAYER'];
 
 const playerFormSchema = z.object({
   name: z.string().trim().min(2, 'Informe o nome do jogador').max(80),
-  position: z.enum(['GOL', 'ZAG', 'LAT', 'MEI', 'ATA']),
+  position: z.enum(['GOL', 'ZAG', 'LAT', 'VOL', 'MEI', 'ATA']),
   type: z.enum(['MENSALISTA', 'AVULSO']),
   role: z.enum(['ADMIN', 'PLAYER']),
   level: z.number().int().min(1).max(5),

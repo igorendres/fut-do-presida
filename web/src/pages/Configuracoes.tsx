@@ -2,6 +2,7 @@ import {
   Briefcase,
   CalendarDays,
   ChevronRight,
+  LogOut,
   Medal,
   RefreshCw,
   Settings2,
@@ -11,6 +12,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { useState } from 'react';
+import { useAuth } from '@/auth/AuthProvider';
 import { EmptyState, ErrorState } from '@/components/shared/DataState';
 import { BadgesDialog } from '@/components/settings/BadgesDialog';
 import { GroupDialog } from '@/components/settings/GroupDialog';
@@ -25,7 +27,7 @@ import { useAsyncData } from '@/hooks/use-async-data';
 import { getActiveGroup, getPlayers } from '@/lib/api';
 import { cn } from '@/lib/utils';
 
-type SettingsId = 'profile' | 'teams' | 'badges' | 'matches' | 'players' | 'management' | 'group';
+type SettingsId = 'profile' | 'teams' | 'badges' | 'matches' | 'players' | 'management' | 'group' | 'logout';
 
 type SettingsItem = {
   id: SettingsId;
@@ -87,10 +89,18 @@ const ITEMS: SettingsItem[] = [
     icon: RefreshCw,
     tone: 'bg-orange-500/10 text-orange-400',
   },
+  {
+    id: 'logout',
+    title: 'Sair',
+    description: 'Encerrar sua sessão no aplicativo',
+    icon: LogOut,
+    tone: 'bg-red-500/10 text-red-400',
+  },
 ];
 
 export function ConfiguracoesPage() {
   const [openDialog, setOpenDialog] = useState<SettingsId | null>(null);
+  const { player: authPlayer, signOut } = useAuth();
   const group = useAsyncData(() => getActiveGroup(), []);
   const players = useAsyncData(() => getPlayers(), []);
 
@@ -101,6 +111,14 @@ export function ConfiguracoesPage() {
   const loading = (group.loading && !group.data) || (players.loading && !players.data);
   const loadError = group.error ?? players.error;
   const hasGroup = Boolean(group.data);
+
+  function handleItemClick(id: SettingsId) {
+    if (id === 'logout') {
+      void signOut();
+      return;
+    }
+    setOpenDialog(id);
+  }
 
   function closeDialog() {
     setOpenDialog(null);
@@ -143,7 +161,7 @@ export function ConfiguracoesPage() {
             <button
               key={item.id}
               type="button"
-              onClick={() => setOpenDialog(item.id)}
+              onClick={() => handleItemClick(item.id)}
               className="flex w-full items-center gap-3 px-4 py-3.5 text-left transition-colors hover:bg-accent/40"
             >
               <span
@@ -167,8 +185,8 @@ export function ConfiguracoesPage() {
       <ProfileDialog
         open={openDialog === 'profile'}
         onOpenChange={(open) => !open && closeDialog()}
-        player={currentPlayer}
-        loading={players.loading}
+        player={authPlayer}
+        loading={players.loading && !authPlayer}
       />
       <TeamsDialog
         open={openDialog === 'teams'}

@@ -67,7 +67,20 @@ export async function getRanking(query: RankingQuery) {
     matchRepository.findFinishedBySeason(season.id),
   ]);
 
-  const tallies = new Map<string, Tally>(players.map((player) => [player.id, emptyTally()]));
+  // Totais legados (app anterior) + derivados de MatchPlayer na leitura.
+  const tallies = new Map<string, Tally>(
+    players.map((player) => [
+      player.id,
+      {
+        J: player.legacyMatches,
+        V: player.legacyWins,
+        E: player.legacyDraws,
+        D: player.legacyLosses,
+        G: player.legacyGoals,
+        A: player.legacyAssists,
+      },
+    ]),
+  );
 
   for (const match of matches) {
     if (match.whiteScore === null || match.blackScore === null) {

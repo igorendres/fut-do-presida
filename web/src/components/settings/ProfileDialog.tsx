@@ -18,7 +18,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
-import { updatePlayerProfile } from '@/lib/api';
+import { updatePlayerProfile, uploadPlayerAvatar } from '@/lib/api';
 import { notifyDataChanged } from '@/lib/data-events';
 import { getInitials } from '@/lib/format';
 import { readImageAsDataUrl } from '@/lib/image';
@@ -28,6 +28,7 @@ const POSITIONS: Array<{ value: PlayerPosition; label: string }> = [
   { value: 'GOL', label: 'Goleiro' },
   { value: 'ZAG', label: 'Zagueiro' },
   { value: 'LAT', label: 'Lateral' },
+  { value: 'VOL', label: 'Volante' },
   { value: 'MEI', label: 'Meia' },
   { value: 'ATA', label: 'Atacante' },
 ];
@@ -35,7 +36,7 @@ const POSITIONS: Array<{ value: PlayerPosition; label: string }> = [
 const profileSchema = z.object({
   name: z.string().trim().min(2, 'Nome muito curto').max(80, 'Nome muito longo'),
   nickname: z.string().trim().max(40, 'Apelido muito longo'),
-  position: z.enum(['GOL', 'ZAG', 'LAT', 'MEI', 'ATA']),
+  position: z.enum(['GOL', 'ZAG', 'LAT', 'VOL', 'MEI', 'ATA']),
 });
 
 type ProfileValues = z.infer<typeof profileSchema>;
@@ -49,6 +50,8 @@ type ProfileDialogProps = {
 
 export function ProfileDialog({ open, onOpenChange, player, loading = false }: ProfileDialogProps) {
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
+  const [pendingFile, setPendingFile] = useState<File | null>(null);
+  const [photoRemoved, setPhotoRemoved] = useState(false);
   const [processing, setProcessing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
@@ -74,6 +77,8 @@ export function ProfileDialog({ open, onOpenChange, player, loading = false }: P
       position: player.position,
     });
     setAvatarUrl(player.avatarUrl);
+    setPendingFile(null);
+    setPhotoRemoved(false);
     setError(null);
     setSaved(false);
   }, [open, player, form]);
@@ -87,7 +92,10 @@ export function ProfileDialog({ open, onOpenChange, player, loading = false }: P
     setError(null);
 
     try {
+      // Validação front: só JPG/PNG/WEBP até 2 MB (readImageAsDataUrl lança erro).
       setAvatarUrl(await readImageAsDataUrl(file));
+      setPendingFile(file);
+      setPhotoRemoved(false);
     } catch (fileError) {
       setError(fileError instanceof Error ? fileError.message : 'Falha ao processar imagem');
     } finally {
@@ -106,12 +114,19 @@ export function ProfileDialog({ open, onOpenChange, player, loading = false }: P
     setError(null);
 
     try {
+      if (pendingFile) {
+        // Validação back + upload para o Supabase Storage acontecem na API.
+        await uploadPlayerAvatar(player.id, pendingFile);
+      }
+
       await updatePlayerProfile(player.id, {
         name: values.name,
         nickname: values.nickname.trim() || null,
-        avatarUrl,
+        avatarUrl: pendingFile ? undefined : photoRemoved ? null : undefined,
         position: values.position,
       });
+      setPendingFile(null);
+      setPhotoRemoved(false);
       setSaved(true);
       notifyDataChanged();
       onOpenChange(false);
@@ -182,7 +197,11 @@ export function ProfileDialog({ open, onOpenChange, player, loading = false }: P
                       variant="ghost"
                       className="gap-1.5 text-destructive hover:text-destructive"
                       disabled={!avatarUrl || processing}
-                      onClick={() => setAvatarUrl(null)}
+                      onClick={() => {
+                        setAvatarUrl(null);
+                        setPendingFile(null);
+                        setPhotoRemoved(true);
+                      }}
                     >
                       <Trash2 className="size-3.5" />
                       Remover
@@ -190,7 +209,7 @@ export function ProfileDialog({ open, onOpenChange, player, loading = false }: P
                   </div>
                 </div>
                 <p className="text-[10px] text-muted-foreground">
-                  JPG, PNG ou WEBP até 2 MB. A imagem é reduzida para 256×256 antes do envio.
+                  JPG, PNG ou WEBP até 2 MB. A foto é enviada para o Supabase Storage ao salvar.
                 </p>
               </section>
 

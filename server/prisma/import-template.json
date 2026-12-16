@@ -1,0 +1,106 @@
+{
+  "group": {
+    "name": "Fut do Presida",
+    "primaryTeamName": "Branco",
+    "primaryTeamColor": "#FFFFFF",
+    "secondaryTeamName": "Preto",
+    "secondaryTeamColor": "#DAA520"
+  },
+  "season": {
+    "name": "Temporada 2026",
+    "year": 2026,
+    "isActive": true
+  },
+  "players": [
+    { "name": "Bressan", "fullName": "Felipe Almeida", "avatarUrl": "https://bkkhcpsaaxzpmmqmpwql.supabase.co/storage/v1/object/public/avatars/a1b8be9a-5de9-4dcd-8241-ac9eaf1afeb6/avatar.webp?v=1791564870592", "position": "ZAG", "stats": { "matches": 5, "wins": 4, "draws": 1, "losses": 0, "goals": 1, "assists": 8 } },
+    { "name": "Igor", "fullName": "Igor de Medeiros Endres", "avatarUrl": "https://bkkhcpsaaxzpmmqmpwql.supabase.co/storage/v1/object/public/avatars/073789c4-dab0-4253-9e23-27934eba0a40/avatar.webp?v=1793127527702", "position": "ATA", "stats": { "matches": 8, "wins": 4, "draws": 1, "losses": 3, "goals": 8, "assists": 4 } },
+    { "name": "Prisco", "fullName": "Ricardo Prisco", "avatarUrl": "https://bkkhcpsaaxzpmmqmpwql.supabase.co/storage/v1/object/public/avatars/ffd03c8e-1045-45e8-b7a6-b7c6aaaad3ef/avatar.webp?v=1796741415633", "position": "MEI", "stats": { "matches": 5, "wins": 3, "draws": 1, "losses": 1, "goals": 7, "assists": 8 } },
+    { "name": "Cargo", "fullName": "Cargo", "avatarUrl": "https://bkkhcpsaaxzpmmqmpwql.supabase.co/storage/v1/object/public/avatars/753f25b5-0908-4916-8941-09534037c8c7/avatar.webp?v=1792188834986", "position": "ZAG", "stats": { "matches": 6, "wins": 3, "draws": 0, "losses": 3, "goals": 4, "assists": 2 } },
+    { "name": "Fresh", "fullName": "Pedro Dahmer", "avatarUrl": "https://lh3.googleusercontent.com/a/ACg8ocLbAsHZF-nd1WcOLAUv_yPQ0JZsgXZ1vsuR-rQ7v6BkN75qRhJmMA=s96-c", "position": "LAT", "stats": { "matches": 6, "wins": 3, "draws": 1, "losses": 2, "goals": 4, "assists": 2 } },
+    { "name": "Lipera", "fullName": "Felipe Rodrigues", "avatarUrl": "https://bkkhcpsaaxzpmmqmpwql.supabase.co/storage/v1/object/public/avatars/261abe78-7e89-404c-aa52-89202a8b981d/avatar.webp?v=1795343683928", "position": "MEI", "stats": { "matches": 6, "wins": 3, "draws": 1, "losses": 2, "goals": 4, "assists": 1 } },
+    { "name": "Tico de Ouro", "fullName": "Vítor Ferreira", "avatarUrl": "https://bkkhcpsaaxzpmmqmpwql.supabase.co/storage/v1/object/public/avatars/05f434e0-9a89-46e3-a551-9611a6076a9d/avatar.webp?v=1793121924478", "position": "ZAG", "stats": { "matches": 6, "wins": 3, "draws": 0, "losses": 3, "goals": 1, "assists": 0 } },
+    { "name": "Antonio", "fullName": "Antonio Ferraz", "avatarUrl": "https://bkkhcpsaaxzpmmqmpwql.supabase.co/storage/v1/object/public/avatars/c60780b7-4273-4e2c-95b8-4ecc9aef5ea2/avatar.webp?v=1792757120761", "position": "ZAG", "stats": { "matches": 7, "wins": 3, "draws": 1, "losses": 3, "goals": 2, "assists": 5 } },
+    { "name": "Bocuoita", "fullName": "luis felipe assenato silveira", "avatarUrl": "https://bkkhcpsaaxzpmmqmpwql.supabase.co/storage/v1/object/public/avatars/75ae513c-6ff2-434d-a664-3f7c86599223/avatar.webp?v=1791565322061", "position": "ZAG", "stats": { "matches": 7, "wins": 3, "draws": 1, "losses": 3, "goals": 2, "assists": 0 } },
+    { "name": "Lukaku", "fullName": "Lucas Dahmer", "avatarUrl": "https://bkkhcpsaaxzpmmqmpwql.supabase.co/storage/v1/object/public/avatars/f8fd4cc5-5b05-4dc4-b94e-1ccab6cd9d2e/avatar.webp?v=1793853456464", "position": "LAT", "stats": { "matches": 7, "wins": 3, "draws": 1, "losses": 3, "goals": 0, "assists": 5 } },
+    { "name": "Lipmalvadinh", "fullName": "Daniel Meira", "avatarUrl": "https://bkkhcpsaaxzpmmqmpwql.supabase.co/storage/v1/object/public/avatars/d9f32bc3-4e26-4223-a050-073d7ea6ac7e/avatar.webp?v=1793106302401", "position": "MEI", "stats": { "matches": 8, "wins": 3, "draws": 1, "losses": 4, "goals": 4, "assists": 8 } },
+    { "name": "João", "fullName": "João Pedro Borges Blacene", "avatarUrl": "https://bkkhcpsaaxzpmmqmpwql.supabase.co/storage/v1/object/public/avatars/3db59c14-d49d-4f6c-80e8-1a9c6c2c96f0/avatar.webp?v=1793893947820", "position": "MEI", "stats": { "matches": 2, "wins": 2, "draws": 0, "losses": 0, "goals": 2, "assists": 0 } },
+    { "name": "Castilho", "fullName": "Lucas Castilho", "avatarUrl": "https://bkkhcpsaaxzpmmqmpwql.supabase.co/storage/v1/object/public/avatars/02a45c72-00f5-4411-ad78-2be57bc660dd/avatar.webp?v=1792158590844", "position": "ATA", "stats": { "matches": 3, "wins": 2, "draws": 1, "losses": 0, "goals": 6, "assists": 5 } },
+    { "name": "Pedro", "fullName": "Pedro Gonçalves", "avatarUrl": "https://lh3.googleusercontent.com/a/ACg8ocKudqSmBFXT6LdXOKW-09wQ_7UQQx9fhuTzBtlL391OOry89tVtUA=s96-c", "position": "GOL", "stats": { "matches": 3, "wins": 2, "draws": 1, "losses": 0, "goals": 0, "assists": 0, "gkMatches": 3, "gkConceded": 8, "gkConcededPrimary": 4, "gkConcededSecondary": 4 } },
+    { "name": "UnhaMen", "fullName": "João Pedro Lopes Gonçalves", "avatarUrl": "https://bkkhcpsaaxzpmmqmpwql.supabase.co/storage/v1/object/public/avatars/c07c796a-2531-49b6-9924-4a36ab7d7927/avatar.webp?v=1793111788778", "position": "ZAG", "stats": { "matches": 3, "wins": 2, "draws": 1, "losses": 0, "goals": 0, "assists": 0, "gkMatches": 2, "gkConceded": 4, "gkConcededPrimary": 2, "gkConcededSecondary": 2 } },
+    { "name": "Tasrock", "fullName": "Matheus Tasca", "avatarUrl": "https://lh3.googleusercontent.com/a/ACg8ocLJMA1qUDQwTmGI6zBKc0onfEFjyEUpeKFksMX16VpmTkBDoZ42=s96-c", "position": "ATA", "stats": { "matches": 4, "wins": 2, "draws": 1, "losses": 1, "goals": 1, "assists": 1 } },
+    { "name": "Gallesio", "fullName": "Lucas Gallesio", "avatarUrl": "https://bkkhcpsaaxzpmmqmpwql.supabase.co/storage/v1/object/public/avatars/dd978c31-947e-435b-89c7-baf47157e6a6/avatar.webp?v=1793061394466", "position": "ATA", "stats": { "matches": 5, "wins": 2, "draws": 0, "losses": 3, "goals": 5, "assists": 2 } },
+    { "name": "Farah", "fullName": "Brustah", "avatarUrl": "https://lh3.googleusercontent.com/a/ACg8ocI2DKS03PfNOGmDNmKrmFkSbFWeEFW7IVVdNYHl_A34uuFhMLoQDA=s96-c", "position": "ZAG", "stats": { "matches": 5, "wins": 2, "draws": 1, "losses": 2, "goals": 0, "assists": 2 } },
+    { "name": "Gordo", "fullName": "Matheus", "avatarUrl": "https://lh3.googleusercontent.com/a/ACg8ocJ31UKQTzGFAgxXqQIUFt2k5W8Xr7hJXpYih6hK8i0rcVHXGQ=s96-c", "position": "GOL", "stats": { "matches": 5, "wins": 2, "draws": 0, "losses": 3, "goals": 0, "assists": 0, "gkMatches": 4, "gkConceded": 21, "gkConcededPrimary": 8, "gkConcededSecondary": 13 } },
+    { "name": "Elber", "fullName": "Felipe Elsner", "avatarUrl": "https://lh3.googleusercontent.com/a/ACg8ocK4rbgZphX-rGlFUJ6oAnCBPObJpw19tj6PSTYDrpVOGcLHKg=s96-c", "position": "VOL", "stats": { "matches": 1, "wins": 1, "draws": 0, "losses": 0, "goals": 1, "assists": 0 } },
+    { "name": "menegotti", "fullName": "Gabriel Menegotti", "avatarUrl": "https://lh3.googleusercontent.com/a/ACg8ocK9DR78AsJj9H7saCMlq_VY0KCQhUcgoAV_KtYDZlXjFXJKbhYo=s96-c", "position": "MEI", "stats": { "matches": 1, "wins": 1, "draws": 0, "losses": 0, "goals": 0, "assists": 0 } },
+    { "name": "Lori", "fullName": "Lorenzo", "avatarUrl": "https://lh3.googleusercontent.com/a/ACg8ocKIEWpy5DXShRlB-1_ILEduM27dcn5frGvITbqQYJEqJ8qTvaY=s96-c", "position": "ZAG", "stats": { "matches": 2, "wins": 1, "draws": 0, "losses": 1, "goals": 0, "assists": 0 } },
+    { "name": "Mbappestor", "fullName": "Luis Pastoriza", "avatarUrl": "https://lh3.googleusercontent.com/a/ACg8ocK5RWr1QFsgakdllF9EmNJBjDb1MiO0mNYsunxEzxdSvUHUUPCWPg=s96-c", "position": "MEI", "stats": { "matches": 5, "wins": 1, "draws": 1, "losses": 3, "goals": 2, "assists": 2 } },
+    { "name": "MigMaiden", "fullName": "Miguel Harthmann", "avatarUrl": "https://bkkhcpsaaxzpmmqmpwql.supabase.co/storage/v1/object/public/avatars/595aa15b-19f1-4e8a-a791-89dd40ad9838/avatar.webp?v=1791564767380", "position": "GOL", "stats": { "matches": 8, "wins": 1, "draws": 1, "losses": 6, "goals": 0, "assists": 1, "gkMatches": 6, "gkConceded": 26, "gkConcededPrimary": 17, "gkConcededSecondary": 9 } },
+    { "name": "gabriel", "fullName": "gabriel cordeiro hahn", "avatarUrl": "https://lh3.googleusercontent.com/a/ACg8ocJk3A5rerdCYXn3i_Sygz6SvLBfdfIYI2SatRCRJgXqWVgMtg=s96-c", "position": "MEI", "stats": { "matches": 1, "wins": 0, "draws": 0, "losses": 1, "goals": 1, "assists": 0 } },
+    { "name": "Gabriel", "fullName": "Gabriel Cordeiro Hahn", "avatarUrl": "https://lh3.googleusercontent.com/a/ACg8ocKGYw1w3B3IwxBk1gz49ZVVlfX78HTnwabECLJMdUBtS9lpgw=s96-c", "position": "MEI", "stats": { "matches": 1, "wins": 0, "draws": 0, "losses": 1, "goals": 1, "assists": 0 } },
+    { "name": "Oliveira", "fullName": "Matheus Oliveira", "avatarUrl": "https://lh3.googleusercontent.com/a/ACg8ocKvsl54mgD_B_2jq_a-G-WZa48m7mzp5MsS6H_4YNsDNUI28w=s96-c", "position": "MEI", "stats": { "matches": 1, "wins": 0, "draws": 0, "losses": 1, "goals": 1, "assists": 0 } },
+    { "name": "Vitor polent", "fullName": "Vitor Arenda", "avatarUrl": "https://lh3.googleusercontent.com/a/ACg8ocLSt8fVrU18MmHcKryTzdHBzdBLBMs4Oj5C1RvbiXFXef1qaZY=s96-c", "position": "ATA", "stats": { "matches": 1, "wins": 0, "draws": 0, "losses": 1, "goals": 0, "assists": 1 } },
+    { "name": "Germano", "fullName": "Germano Guthmann Pesenatto", "avatarUrl": "https://lh3.googleusercontent.com/a/ACg8ocLcuikDYSFJI0oen1oEcy80BmWebDIJrKkhmkP0LgNNiJ7pJQ=s96-c", "position": "MEI", "stats": { "matches": 1, "wins": 0, "draws": 0, "losses": 1, "goals": 0, "assists": 0 } },
+    { "name": "leoza", "fullName": "leonardo zawadzki", "avatarUrl": "https://lh3.googleusercontent.com/a/ACg8ocKbs9F9ZawQb-H9Z3CkxPjaijxRcSUcsNpXdCKbA0sGUoA32P-mBg=s96-c", "position": "ATA", "stats": { "matches": 3, "wins": 0, "draws": 0, "losses": 3, "goals": 2, "assists": 0 } },
+    { "name": "Habkost", "fullName": "Lucas Habkost", "avatarUrl": "https://bkkhcpsaaxzpmmqmpwql.supabase.co/storage/v1/object/public/avatars/00272414-9d6f-4511-a259-f807a3b0af64/avatar.webp?v=1783113986417", "role": "ADMIN" }
+  ],
+  "matches": [
+    {
+      "date": "2026-12-04T20:00:00-03:00",
+      "location": "Planet minhas balls 22h",
+      "status": "CLOSED",
+      "primaryScore": 4,
+      "secondaryScore": 4
+    },
+    {
+      "date": "2026-11-25T19:30:00-03:00",
+      "location": "CENTRO GAUCHO 19:30",
+      "status": "CLOSED",
+      "primaryScore": 3,
+      "secondaryScore": 1
+    },
+    {
+      "date": "2026-11-20T22:00:00-03:00",
+      "location": "planet minhasballs 22:00",
+      "status": "CLOSED",
+      "primaryScore": 5,
+      "secondaryScore": 3
+    },
+    {
+      "date": "2026-11-06T21:30:00-03:00",
+      "location": "SOCCER CITY",
+      "status": "CLOSED",
+      "primaryScore": 7,
+      "secondaryScore": 8
+    },
+    {
+      "date": "2026-10-30T22:30:00-03:00",
+      "location": "PLANNET MINHASBALLS",
+      "status": "CLOSED",
+      "primaryScore": 2,
+      "secondaryScore": 5
+    },
+    {
+      "date": "2026-10-23T22:00:00-03:00",
+      "location": "PLANNET MINHASBALLS",
+      "status": "CLOSED",
+      "primaryScore": 1,
+      "secondaryScore": 8
+    },
+    {
+      "date": "2026-10-16T23:00:00-03:00",
+      "location": "PLANNET MINHASBALLS",
+      "status": "CLOSED",
+      "primaryScore": 3,
+      "secondaryScore": 2
+    },
+    {
+      "date": "2026-10-09T20:00:00-03:00",
+      "location": "SOCCER CITY",
+      "status": "CLOSED",
+      "primaryScore": 1,
+      "secondaryScore": 4
+    }
+  ],
+  "badges": []
+}

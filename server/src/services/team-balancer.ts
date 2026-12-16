@@ -15,8 +15,9 @@ const POSITION_ORDER: Record<string, number> = {
   GOL: 0,
   ZAG: 1,
   LAT: 2,
-  MEI: 3,
-  ATA: 4,
+  VOL: 3,
+  MEI: 4,
+  ATA: 5,
 };
 
 type TeamState = {

@@ -22,13 +22,19 @@ export class NotFoundError extends AppError {
 }
 
 export class ConflictError extends AppError {
-  constructor(message: string) {
-    super(409, message);
+  constructor(message: string, details?: unknown) {
+    super(409, message, details);
   }
 }
 
 export class ForbiddenError extends AppError {
   constructor(message = 'Acesso negado') {
     super(403, message);
+  }
+}
+
+export class UnauthorizedError extends AppError {
+  constructor(message = 'Autenticação necessária') {
+    super(401, message);
   }
 }

@@ -49,6 +49,7 @@ model Season {
 model Player {
   id        String   @id @default(cuid())
   groupId   String
+  email     String? // chave de vínculo/identificação (login futuro herda histórico)
   name      String
   nickname  String?
   avatarUrl String?
@@ -56,6 +57,18 @@ model Player {
   type      String   @default("AVULSO") // MENSALISTA | AVULSO
   role      String   @default("PLAYER") // ADMIN | PLAYER
   level     Int      @default(3) // 1..5 (usado no balanceamento de times)
+  // Stats legadas importadas do app anterior (totais agregados, sem escalação por partida).
+  legacyMatches Int @default(0)
+  legacyWins    Int @default(0)
+  legacyDraws   Int @default(0)
+  legacyLosses  Int @default(0)
+  legacyGoals   Int @default(0)
+  legacyAssists Int @default(0)
+  // Saldo de goleiro legado (fonte antiga): total, por time (B=Branco/PRIMARY, P=Preto/SECONDARY) e jogos como GOL.
+  legacyGkMatches          Int @default(0)
+  legacyGkConceded         Int @default(0)
+  legacyGkConcededPrimary  Int @default(0)
+  legacyGkConcededSecondary Int @default(0)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -68,6 +81,7 @@ model Player {
   antiMvpReceived  MatchVote[]   @relation("VoteAntiMvpTarget")
 
   @@unique([groupId, name])
+  @@unique([groupId, email]) // Postgres: NULLs não colidem → jogadores sem email seguem válidos
   @@index([groupId])
 }
 

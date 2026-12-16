@@ -1,4 +1,4 @@
-export type PlayerPosition = 'GOL' | 'ZAG' | 'LAT' | 'MEI' | 'ATA';
+export type PlayerPosition = 'GOL' | 'ZAG' | 'LAT' | 'VOL' | 'MEI' | 'ATA';
 export type PlayerType = 'MENSALISTA' | 'AVULSO';
 export type PlayerRole = 'ADMIN' | 'PLAYER';
 export type Team = 'PRIMARY' | 'SECONDARY';
@@ -22,6 +22,12 @@ export type PlayerSummary = {
 export type Player = PlayerSummary & {
   createdAt: string;
   updatedAt: string;
+};
+
+export type AuthMeResponse = {
+  email: string;
+  player: Player | null;
+  needsOnboarding: boolean;
 };
 
 export type Season = {

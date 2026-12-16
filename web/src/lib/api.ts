@@ -1,4 +1,5 @@
 import type {
+  AuthMeResponse,
   BadgeDefinition,
   CreateMatchPayload,
   FinishMatchPayload,
@@ -19,6 +20,7 @@ import type {
   StatsResponse,
   SubmitMatchVotePayload,
 } from '@/types/api';
+import { getAccessToken } from '@/lib/supabase';
 
 const API_BASE = import.meta.env.VITE_API_URL ?? '/api';
 
@@ -26,6 +28,7 @@ export class ApiError extends Error {
   constructor(
     readonly status: number,
     message: string,
+    readonly details?: unknown,
   ) {
     super(message);
     this.name = 'ApiError';
@@ -35,6 +38,7 @@ export class ApiError extends Error {
 type ErrorBody = {
   error?: string;
   issues?: Array<{ message?: string }>;
+  details?: unknown;
 };
 
 function errorMessage(body: ErrorBody, status: number): string {
@@ -47,8 +51,14 @@ function errorMessage(body: ErrorBody, status: number): string {
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const headers = new Headers(init?.headers);
-  if (!headers.has('Content-Type')) {
+  const isFormData = init?.body instanceof FormData;
+  if (!headers.has('Content-Type') && !isFormData) {
     headers.set('Content-Type', 'application/json');
+  }
+
+  const token = await getAccessToken();
+  if (token && !headers.has('Authorization')) {
+    headers.set('Authorization', `Bearer ${token}`);
   }
 
   const response = await fetch(`${API_BASE}${path}`, {
@@ -63,7 +73,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     } catch {
       body = {};
     }
-    throw new ApiError(response.status, errorMessage(body, response.status));
+    throw new ApiError(response.status, errorMessage(body, response.status), body.details);
   }
 
   if (response.status === 204) {
@@ -86,6 +96,29 @@ function query(params: Record<string, string | undefined>): string {
 
 export function getRanking(params: { seasonId?: string; sortBy?: RankingSortBy } = {}) {
   return request<RankingResponse>(`/ranking${query(params)}`);
+}
+
+export function getMe() {
+  return request<AuthMeResponse>('/auth/me');
+}
+
+export function onboard(payload: {
+  name: string;
+  nickname: string;
+  position: string;
+  ignorePlayerId?: string;
+}) {
+  return request<Player>('/auth/onboarding', { method: 'POST', body: JSON.stringify(payload) });
+}
+
+export function linkPlayer(playerId: string) {
+  return request<Player>('/auth/link', { method: 'POST', body: JSON.stringify({ playerId }) });
+}
+
+export function uploadPlayerAvatar(id: string, file: File) {
+  const form = new FormData();
+  form.append('file', file);
+  return request<Player>(`/players/${id}/avatar`, { method: 'POST', body: form });
 }
 
 export function getMatches(seasonId?: string) {

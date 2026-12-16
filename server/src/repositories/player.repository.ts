@@ -43,6 +43,28 @@ export function findByGroupAndName(groupId: string, name: string) {
   return prisma.player.findUnique({ where: { groupId_name: { groupId, name } } });
 }
 
+// Vínculo por e-mail (login Google herda histórico). Case-insensitive: e-mails do Google variam em caixa.
+export function findByGroupAndEmail(groupId: string, email: string) {
+  return prisma.player.findFirst({
+    where: { groupId, email: { equals: email, mode: 'insensitive' } },
+  });
+}
+
+// Candidato a vínculo para legado importado sem e-mail: casa por nome ou apelido.
+export function findLinkCandidate(groupId: string, name: string, nickname: string) {
+  return prisma.player.findFirst({
+    where: {
+      groupId,
+      OR: [
+        { name: { equals: name, mode: 'insensitive' } },
+        { name: { equals: nickname, mode: 'insensitive' } },
+        { nickname: { equals: name, mode: 'insensitive' } },
+        { nickname: { equals: nickname, mode: 'insensitive' } },
+      ],
+    },
+  });
+}
+
 export function create(data: Prisma.PlayerUncheckedCreateInput) {
   return prisma.player.create({ data });
 }

@@ -18,10 +18,30 @@ npm install
 npm install-scripts approve @prisma/client prisma @prisma/engines esbuild
 
 cp server/.env.example server/.env   # preencha DATABASE_URL do Supabase
+cp web/.env.example web/.env         # preencha VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY
 npm run db:setup               # migrate deploy + seed
 ```
 
 `.env` fica em `server/.env`. Banco: projeto **Supabase** (PostgreSQL). O SQLite antigo (`server/prisma/dev.db`) ficou obsoleto e pode ser apagado.
+
+### Autenticação (Supabase Auth + Google)
+
+Login com Google protege o app inteiro: sem sessão o `/web` redireciona para `/login` e **toda** rota `/api` exige `Authorization: Bearer <token>` validado no Supabase.
+
+1. **Supabase → Authentication → Providers → Google**: ative e configure OAuth (Google Cloud Console: OAuth client Web, redirect `https://SEU-PROJETO.supabase.co/auth/v1/callback`).
+2. **Supabase → Authentication → URL Configuration**: adicione `http://localhost:5173` e `https://seu-projeto.vercel.app` em *Redirect URLs*.
+3. **Supabase → Storage**: crie bucket público `avatars` (ou defina `SUPABASE_AVATARS_BUCKET`).
+4. Variáveis de ambiente:
+
+| Onde | Variável | Valor |
+| --- | --- | --- |
+| server / Vercel | `SUPABASE_URL` | `https://SEU-PROJETO.supabase.co` |
+| server / Vercel | `SUPABASE_SERVICE_ROLE_KEY` | Service Role key (Settings → API) |
+| server / Vercel | `SUPABASE_AVATARS_BUCKET` | opcional, padrão `avatars` |
+| web / Vercel | `VITE_SUPABASE_URL` | mesma URL do projeto |
+| web / Vercel | `VITE_SUPABASE_ANON_KEY` | Anon key (Settings → API) |
+
+**Vínculo por e-mail:** ao entrar, `GET /api/auth/me` procura jogador com o e-mail do Google no grupo ativo (case-insensitive). Achou → histórico inteiro preservado. Não achou → `/onboarding` cria o perfil com 4 campos (Nome, Apelido, E-mail do Google, Posição: GOL/ZAG/LAT/MEI/ATA). Só o dono do perfil (mesmo e-mail) pode editar nome/apelido/posição/foto.
 
 ## Scripts
 
@@ -79,11 +99,17 @@ vercel.json              # installCommand/buildCommand/outputDirectory + rewrite
 ### Estatísticas
 - `GET /api/stats?seasonId=&month=YYYY-MM&playerId=` — comparativo BRANCO x PRETO + stats individuais, forma recente, MVPs e progresso de conquistas.
 
+### Autenticação
+- `GET /api/auth/me` — valida o token e devolve `{ email, player, needsOnboarding }` (vínculo por e-mail no grupo ativo).
+- `POST /api/auth/onboarding` — cria o perfil inicial `{ name, nickname, position }` já vinculado ao e-mail do Google (idempotente: se o jogador do e-mail existir, devolve ele).
+
 ### Jogadores
 - `GET /api/players?groupId=&position=&type=`
 - `GET /api/players/:id`
 - `POST /api/players`
 - `PATCH /api/players/:id`
+- `PATCH /api/players/:id/profile` — dono apenas (nome, apelido, posição, avatar).
+- `POST /api/players/:id/avatar` — dono apenas; multipart `file` (JPG/PNG/WEBP, ≤ 2 MB, assinatura de bytes validada) → Supabase Storage `avatars/:id/avatar.*`.
 - `DELETE /api/players/:id`
 
 ### Grupos
@@ -111,6 +137,8 @@ vercel.json              # installCommand/buildCommand/outputDirectory + rewrite
 1. Suba o repositório para o GitHub e importe o projeto na Vercel (framework preset: **Other**, root directory: vazio).
 2. Em **Environment Variables**, adicione:
    - `DATABASE_URL` = mesma string do pooler Supabase
+   - `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY` (validação de token e upload de fotos)
+   - `VITE_SUPABASE_URL` + `VITE_SUPABASE_ANON_KEY` (build do front)
    - `CORS_ORIGIN` = `https://seu-projeto.vercel.app` (opcional; same-origin por padrão)
 3. Deploy. A `installCommand` do `vercel.json` roda `npm install` e a `buildCommand`
    roda `npm run build` (Prisma generate + `tsc` da API + build do Vite) e depois:

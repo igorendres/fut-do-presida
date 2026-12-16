@@ -1,7 +1,9 @@
 import { Prisma } from '@prisma/client';
 import cors from 'cors';
 import express, { type ErrorRequestHandler } from 'express';
+import multer from 'multer';
 import { ZodError } from 'zod';
+import { requireAuth } from './lib/auth.js';
 import { AppError } from './lib/errors.js';
 import { registerRoutes } from './routes/index.js';
 
@@ -25,6 +27,9 @@ export function createApp() {
     res.json({ status: 'ok', service: 'fut-do-presida-api' });
   });
 
+  // Toda rota /api exige token Supabase Auth válido (Bearer).
+  app.use('/api', requireAuth);
+
   registerRoutes(app);
 
   app.use((_req, res) => {
@@ -34,6 +39,11 @@ export function createApp() {
   const errorHandler: ErrorRequestHandler = (error, _req, res, _next) => {
     if (error instanceof ZodError) {
       res.status(400).json({ error: 'Dados inválidos', issues: error.issues });
+      return;
+    }
+
+    if (error instanceof multer.MulterError) {
+      res.status(400).json({ error: 'Imagem inválida: apenas JPG, PNG ou WEBP, até 2 MB.' });
       return;
     }
 

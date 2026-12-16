@@ -1,0 +1,5 @@
+name,fullName,position,role,type,level,matches,wins,draws,losses,goals,assists,gkMatches,gkConceded,gkConcededPrimary,gkConcededSecondary
+Bressan,Felipe Almeida,ZAG,PLAYER,,3,5,4,1,0,1,8,,,,,
+Igor,Igor de Medeiros Endres,ATA,,,3,8,4,1,3,8,4,,,,,
+Prisco,Ricardo Prisco,MEI,,,3,5,3,1,1,7,8,,,,,
+Pedro,Pedro Gonçalves,GOL,,,3,3,2,1,0,0,0,3,8,4,4

@@ -12,3 +12,5 @@ server/prisma/*.db-journal
 .vercel/
 .vercel
 .env*
+!server/.env.example
+!web/.env.example

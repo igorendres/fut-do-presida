@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-export const PLAYER_POSITIONS = ['GOL', 'ZAG', 'LAT', 'MEI', 'ATA'] as const;
+export const PLAYER_POSITIONS = ['GOL', 'ZAG', 'LAT', 'VOL', 'MEI', 'ATA'] as const;
 export const PLAYER_TYPES = ['MENSALISTA', 'AVULSO'] as const;
 export const PLAYER_ROLES = ['ADMIN', 'PLAYER'] as const;
 export const MATCH_STATUSES = ['OPEN', 'FINISHED'] as const;

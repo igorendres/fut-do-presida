@@ -1,5 +1,6 @@
 import { Trophy } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
+import { useAuth } from '@/auth/AuthProvider';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { getInitials } from '@/lib/format';
 import type { Group } from '@/types/api';
@@ -17,9 +18,11 @@ type TopHeaderProps = {
 
 export function TopHeader({ group }: TopHeaderProps) {
   const { pathname } = useLocation();
+  const { player: authPlayer } = useAuth();
   const title = ROUTE_TITLES[pathname] ?? 'Ranking';
   const season = group?.seasons.find((item) => item.isActive);
   const admin = group?.players.find((player) => player.role === 'ADMIN');
+  const me = authPlayer ?? admin;
 
   return (
     <header className="sticky top-0 z-40 border-b border-border/80 bg-background/85 backdrop-blur-xl">
@@ -48,9 +51,9 @@ export function TopHeader({ group }: TopHeaderProps) {
 
         <Link to="/configuracoes" aria-label="Abrir configurações">
           <Avatar className="size-9 border border-border">
-            {admin?.avatarUrl ? <AvatarImage src={admin.avatarUrl} alt="" /> : null}
+            {me?.avatarUrl ? <AvatarImage src={me.avatarUrl} alt="" /> : null}
             <AvatarFallback className="bg-secondary text-[11px] font-bold text-foreground">
-              {getInitials(admin?.name ?? 'Fut do Presida')}
+              {getInitials(me?.name ?? 'Fut do Presida')}
             </AvatarFallback>
           </Avatar>
         </Link>

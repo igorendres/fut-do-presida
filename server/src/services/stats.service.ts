@@ -161,12 +161,22 @@ async function buildIndividualStats(playerId: string, seasonId: string, groupId:
     throw new NotFoundError('Jogador não encontrado na temporada');
   }
 
-  const totals = emptyTally();
+  const totals = {
+    ...emptyTally(),
+    J: player.legacyMatches,
+    V: player.legacyWins,
+    E: player.legacyDraws,
+    D: player.legacyLosses,
+    G: player.legacyGoals,
+    A: player.legacyAssists,
+  };
+  // mvps/bestGoals/goalsConcededAsGk não existiam na fonte antiga → 0.
+  // byTeam/sequence ficam só com dados ao vivo (fonte antiga não tem escalação).
   const metrics: PlayerMetrics = {
-    goals: 0,
-    assists: 0,
-    matches: 0,
-    wins: 0,
+    goals: player.legacyGoals,
+    assists: player.legacyAssists,
+    matches: player.legacyMatches,
+    wins: player.legacyWins,
     mvps: 0,
     bestGoals: 0,
     goalsConcededAsGk: 0,
@@ -273,12 +283,12 @@ function buildPlayerSummaries(
           role: player.role,
           level: player.level,
         },
-        J: 0,
-        V: 0,
-        E: 0,
-        D: 0,
-        G: 0,
-        A: 0,
+        J: player.legacyMatches,
+        V: player.legacyWins,
+        E: player.legacyDraws,
+        D: player.legacyLosses,
+        G: player.legacyGoals,
+        A: player.legacyAssists,
       },
     ]),
   );
@@ -334,6 +344,22 @@ function buildGoalkeepers(
       byTeam: Record<Team, { matches: number; goalsConceded: number }>;
     }
   >();
+
+  // Saldo legado (app anterior): total + split B/P. byTeam.matches desconhecido na fonte → 0.
+  for (const player of players) {
+    if (player.legacyGkMatches === 0 && player.legacyGkConceded === 0) {
+      continue;
+    }
+    rows.set(player.id, {
+      player,
+      matches: player.legacyGkMatches,
+      goalsConceded: player.legacyGkConceded,
+      byTeam: {
+        PRIMARY: { matches: 0, goalsConceded: player.legacyGkConcededPrimary },
+        SECONDARY: { matches: 0, goalsConceded: player.legacyGkConcededSecondary },
+      },
+    });
+  }
 
   for (const match of matches) {
     for (const entry of match.players) {

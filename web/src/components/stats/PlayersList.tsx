@@ -26,6 +26,7 @@ const POSITION_STYLES: Record<string, string> = {
   GOL: 'border-yellow-500/30 bg-yellow-500/10 text-yellow-400',
   ZAG: 'border-sky-500/30 bg-sky-500/10 text-sky-400',
   LAT: 'border-emerald-500/30 bg-emerald-500/10 text-emerald-400',
+  VOL: 'border-teal-500/30 bg-teal-500/10 text-teal-400',
   MEI: 'border-violet-500/30 bg-violet-500/10 text-violet-300',
   ATA: 'border-red-500/30 bg-red-500/10 text-red-400',
 };
