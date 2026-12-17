@@ -1,5 +1,6 @@
 import { Crown, Trophy } from 'lucide-react';
 import { useState } from 'react';
+import { PendingStatsBanner } from '@/components/matches/PendingStatsBanner';
 import { EmptyState, ErrorState } from '@/components/shared/DataState';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -33,6 +34,8 @@ export function RankingPage() {
 
   return (
     <div className="space-y-3">
+      <PendingStatsBanner />
+
       <Tabs value={focus} onValueChange={(value) => setFocus(value as RankingSortBy)}>
         <TabsList className="h-11 w-full rounded-xl border-border bg-card/80 p-1">
           {SORT_TABS.map((tab) => (

@@ -1,15 +1,19 @@
-import { ChevronDown, Crown, Goal, HandHelping } from 'lucide-react';
+import { ChevronDown, CheckCircle2, Crown, Goal, HandHelping, UserCheck, Users } from 'lucide-react';
 import { useState } from 'react';
+import { useAuth } from '@/auth/AuthProvider';
 import { ErrorState } from '@/components/shared/DataState';
 import { TeamCrest, TeamLabel, getTeamVisual } from '@/components/matches/TeamIdentity';
+import { VoteProgress } from '@/components/matches/VoteProgress';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Button } from '@/components/ui/button';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useAsyncData } from '@/hooks/use-async-data';
-import { getMatch } from '@/lib/api';
+import { getMatch, setMatchPresence } from '@/lib/api';
+import { notifyDataChanged } from '@/lib/data-events';
 import { getInitials } from '@/lib/format';
 import { cn } from '@/lib/utils';
-import type { Group, MatchPlayerEntry, MatchTeam } from '@/types/api';
+import type { Group, MatchDetail, MatchPlayerEntry, MatchTeam, PlayerSummary } from '@/types/api';
 
 type MatchDetailsProps = {
   matchId: string;
@@ -42,6 +46,9 @@ export function MatchDetails({ matchId, group }: MatchDetailsProps) {
 
   return (
     <div className="space-y-3 border-t border-border/70 p-4">
+      {data.status === 'OPEN' ? <PresencePanel match={data} onUpdated={reload} /> : null}
+      {data.status === 'FINISHED' ? <VoteProgress matchId={matchId} /> : null}
+
       <div className="grid grid-cols-2 gap-3">
         <TeamLineup
           team={data.teams.PRIMARY}
@@ -58,6 +65,84 @@ export function MatchDetails({ matchId, group }: MatchDetailsProps) {
       </div>
 
       {data.chronicle ? <Chronicle text={data.chronicle} /> : null}
+    </div>
+  );
+}
+
+type PresencePanelProps = {
+  match: MatchDetail;
+  onUpdated: () => void;
+};
+
+// Confirmação/remoção de presença pelo próprio jogador, apenas com a partida OPEN.
+function PresencePanel({ match, onUpdated }: PresencePanelProps) {
+  const { player } = useAuth();
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const confirmed = Boolean(player && match.presence.some((entry) => entry.id === player.id));
+
+  async function togglePresence() {
+    if (!player) {
+      return;
+    }
+
+    setPending(true);
+    setError(null);
+    try {
+      await setMatchPresence(match.id, player.id, !confirmed);
+      notifyDataChanged();
+      onUpdated();
+    } catch (presenceError) {
+      setError(presenceError instanceof Error ? presenceError.message : 'Falha ao confirmar presença');
+    } finally {
+      setPending(false);
+    }
+  }
+
+  return (
+    <div className="rounded-xl border border-border/60 bg-background/40 p-3">
+      <div className="mb-2 flex items-center justify-between gap-2">
+        <span className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wide text-muted-foreground">
+          <Users className="size-3.5" />
+          Presença ({match.presence.length})
+        </span>
+        {player ? (
+          <Button
+            size="sm"
+            variant={confirmed ? 'secondary' : 'default'}
+            className="h-7 gap-1.5 px-2.5 text-[11px]"
+            onClick={togglePresence}
+            disabled={pending}
+          >
+            <UserCheck className="size-3.5" />
+            {confirmed ? 'Presença confirmada — remover' : 'Confirmar presença'}
+          </Button>
+        ) : (
+          <span className="text-[10px] text-muted-foreground">Faça login para confirmar</span>
+        )}
+      </div>
+
+      {match.presence.length === 0 ? (
+        <p className="text-[11px] text-muted-foreground">Ninguém confirmou ainda.</p>
+      ) : (
+        <ul className="flex flex-wrap gap-1.5">
+          {match.presence.map((entry: PlayerSummary) => (
+            <li
+              key={entry.id}
+              className={cn(
+                'flex items-center gap-1 rounded-full border border-border/70 bg-secondary/60 px-2 py-0.5 text-[10px] font-medium',
+                entry.id === player?.id && 'border-primary/50 text-primary',
+              )}
+            >
+              <CheckCircle2 className="size-3 text-emerald-400" />
+              {entry.name}
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {error ? <p className="mt-1.5 text-[11px] font-medium text-destructive">{error}</p> : null}
     </div>
   );
 }

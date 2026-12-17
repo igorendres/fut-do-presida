@@ -2,7 +2,7 @@ export type PlayerPosition = 'GOL' | 'ZAG' | 'LAT' | 'VOL' | 'MEI' | 'ATA';
 export type PlayerType = 'MENSALISTA' | 'AVULSO';
 export type PlayerRole = 'ADMIN' | 'PLAYER';
 export type Team = 'PRIMARY' | 'SECONDARY';
-export type MatchStatus = 'OPEN' | 'FINISHED';
+export type MatchStatus = 'DRAFT' | 'OPEN' | 'FINISHED' | 'CLOSED';
 export type RankingSortBy = 'wins' | 'goals' | 'assists';
 export type BadgeScope = 'SEASON' | 'CAREER';
 export type BadgeTierName = 'GRAY' | 'BRONZE' | 'SILVER' | 'GOLD' | 'PLATINUM';
@@ -87,6 +87,7 @@ export type MatchListItem = {
   chronicle: string | null;
   mvpPlayer: PlayerSummary | null;
   antiMvpPlayer: PlayerSummary | null;
+  presenceCount: number;
 };
 
 export type MatchesResponse = {
@@ -125,13 +126,21 @@ export type VoteTallyEntry = {
 export type MatchVotesResponse = {
   matchId: string;
   status: MatchStatus;
-  votes: MatchVote[];
+  viewerHasVoted: boolean;
+  progress: {
+    submitted: PlayerSummary[];
+    pending: PlayerSummary[];
+  };
   tally: {
     mvp: VoteTallyEntry[];
-    antiMvp: VoteTallyEntry[];
+    anti: VoteTallyEntry[];
   };
   mvpPlayer: PlayerSummary | null;
   antiMvpPlayer: PlayerSummary | null;
+};
+
+export type PendingMatchesResponse = {
+  matches: MatchListItem[];
 };
 
 export type SubmitMatchVotePayload = {
@@ -153,7 +162,7 @@ export type MatchDetail = {
   mvpPlayer: PlayerSummary | null;
   antiMvpPlayer: PlayerSummary | null;
   teams: Record<Team, MatchTeam>;
-  votes: MatchVote[];
+  presence: PlayerSummary[];
 };
 
 export type MatchResult = 'V' | 'E' | 'D';
@@ -280,13 +289,14 @@ export type CreateMatchPayload = {
   players?: MatchPlayerInput[];
 };
 
-export type FinishMatchPayload = {
-  whiteScore: number;
-  blackScore: number;
+export type UpdateMatchPayload = {
+  date?: string;
+  location?: string;
+  whiteScore?: number | null;
+  blackScore?: number | null;
   chronicle?: string | null;
   mvpPlayerId?: string | null;
   antiMvpPlayerId?: string | null;
-  players?: MatchPlayerInput[];
 };
 
 export type PlayerPayload = {

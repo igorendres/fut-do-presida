@@ -2,15 +2,16 @@ import type {
   AuthMeResponse,
   BadgeDefinition,
   CreateMatchPayload,
-  FinishMatchPayload,
   Group,
   GroupBadgesUpdatePayload,
   GroupSummary,
   GroupTeamsPayload,
   MatchDetail,
   MatchPlayerInput,
+  MatchStatus,
   MatchesResponse,
   MatchVotesResponse,
+  PendingMatchesResponse,
   Player,
   PlayerPayload,
   PlayerProfilePayload,
@@ -19,6 +20,7 @@ import type {
   RankingSortBy,
   StatsResponse,
   SubmitMatchVotePayload,
+  UpdateMatchPayload,
 } from '@/types/api';
 import { getAccessToken } from '@/lib/supabase';
 
@@ -125,6 +127,11 @@ export function getMatches(seasonId?: string) {
   return request<MatchesResponse>(`/matches${query({ seasonId })}`);
 }
 
+// Partidas FINISHED com stats pendentes do usuário logado (banner da tela principal).
+export function getPendingMatches() {
+  return request<PendingMatchesResponse>('/matches/pending');
+}
+
 export function getMatch(id: string) {
   return request<MatchDetail>(`/matches/${id}`);
 }
@@ -147,11 +154,33 @@ export function setMatchTeams(id: string, players: MatchPlayerInput[]) {
   });
 }
 
-export function finishMatch(id: string, payload: FinishMatchPayload) {
-  return request<MatchDetail>(`/matches/${id}/finish`, {
+export function updateMatch(id: string, payload: UpdateMatchPayload) {
+  return request<MatchDetail>(`/matches/${id}`, { method: 'PATCH', body: JSON.stringify(payload) });
+}
+
+// Transição manual da máquina de estados (DRAFT -> OPEN -> FINISHED -> CLOSED), só Admin.
+// Em empate de MVP/MVP Inverso, `mvpPlayerId`/`antiMvpPlayerId` trazem a escolha manual.
+export function updateMatchStatus(
+  id: string,
+  status: MatchStatus,
+  overrides?: { mvpPlayerId?: string | null; antiMvpPlayerId?: string | null },
+) {
+  return request<MatchDetail>(`/matches/${id}/status`, {
     method: 'PATCH',
-    body: JSON.stringify(payload),
+    body: JSON.stringify({ status, ...overrides }),
   });
+}
+
+export function setMatchPresence(id: string, playerId: string, present: boolean) {
+  return request<MatchDetail>(`/matches/${id}/presence`, {
+    method: 'PUT',
+    body: JSON.stringify({ playerId, present }),
+  });
+}
+
+// Apagar partida (Admin): cascata remove escalação, presença e votos.
+export function deleteMatch(id: string) {
+  return request<void>(`/matches/${id}`, { method: 'DELETE' });
 }
 
 export function getMatchVotes(id: string) {

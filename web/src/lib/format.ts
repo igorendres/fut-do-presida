@@ -49,3 +49,21 @@ export function getInitials(name: string): string {
 export function todayInputValue(): string {
   return new Date().toISOString().slice(0, 10);
 }
+
+export function isoToInputDate(iso: string): string {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'America/Sao_Paulo',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(new Date(iso));
+}
+
+export function isoToInputTime(iso: string): string {
+  return new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'America/Sao_Paulo',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  }).format(new Date(iso));
+}

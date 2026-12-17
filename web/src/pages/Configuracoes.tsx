@@ -1,6 +1,5 @@
 import {
   Briefcase,
-  CalendarDays,
   ChevronRight,
   LogOut,
   Medal,
@@ -17,7 +16,6 @@ import { EmptyState, ErrorState } from '@/components/shared/DataState';
 import { BadgesDialog } from '@/components/settings/BadgesDialog';
 import { GroupDialog } from '@/components/settings/GroupDialog';
 import { ManagementSheet } from '@/components/settings/ManagementSheet';
-import { MatchesDialog } from '@/components/settings/MatchesDialog';
 import { PlayersDialog } from '@/components/settings/PlayersDialog';
 import { ProfileDialog } from '@/components/settings/ProfileDialog';
 import { TeamsDialog } from '@/components/settings/TeamsDialog';
@@ -27,7 +25,7 @@ import { useAsyncData } from '@/hooks/use-async-data';
 import { getActiveGroup } from '@/lib/api';
 import { cn } from '@/lib/utils';
 
-type SettingsId = 'profile' | 'teams' | 'badges' | 'matches' | 'players' | 'management' | 'group' | 'logout';
+type SettingsId = 'profile' | 'teams' | 'badges' | 'players' | 'management' | 'group' | 'logout';
 
 type SettingsItem = {
   id: SettingsId;
@@ -60,14 +58,6 @@ const ITEMS: SettingsItem[] = [
     description: 'Ative, edite níveis e reordene conquistas',
     icon: Medal,
     tone: 'bg-violet-500/10 text-violet-400',
-    adminOnly: true,
-  },
-  {
-    id: 'matches',
-    title: 'Partidas',
-    description: 'Nova partida, submissões e histórico',
-    icon: CalendarDays,
-    tone: 'bg-primary/10 text-primary',
     adminOnly: true,
   },
   {
@@ -200,7 +190,6 @@ export function ConfiguracoesPage() {
         groupId={group.data?.id ?? ''}
         adminId={isAdmin ? (authPlayer?.id ?? null) : null}
       />
-      <MatchesDialog open={openDialog === 'matches'} onOpenChange={(open) => !open && closeDialog()} />
       <PlayersDialog open={openDialog === 'players'} onOpenChange={(open) => !open && closeDialog()} />
       <ManagementSheet open={openDialog === 'management'} onOpenChange={(open) => !open && closeDialog()} />
       <GroupDialog open={openDialog === 'group'} onOpenChange={(open) => !open && closeDialog()} />

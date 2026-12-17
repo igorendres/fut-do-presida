@@ -1,37 +1,58 @@
-import { CheckCircle2, ChevronDown, Clock, Crown, ListChecks } from 'lucide-react';
+import { CheckCircle2, ChevronDown, Clock, Crown, ListChecks, Pencil, Users, Vote } from 'lucide-react';
 import { useState } from 'react';
 import { MatchDetails } from '@/components/matches/MatchDetails';
 import { TeamCrest, TeamLabel } from '@/components/matches/TeamIdentity';
-import { VoteDialog } from '@/components/matches/VoteDialog';
+import { VoteBanner } from '@/components/matches/VoteBanner';
 import { Badge } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { formatMatchDate, formatMatchTime } from '@/lib/format';
 import { cn } from '@/lib/utils';
-import type { Group, MatchListItem, Season, Team } from '@/types/api';
+import type { Group, MatchListItem, MatchStatus, Season, Team } from '@/types/api';
 
 type MatchCardProps = {
   match: MatchListItem;
   season: Season;
   group: Group | null;
+  onEdit?: () => void;
 };
 
-export function MatchCard({ match, season, group }: MatchCardProps) {
+const STATUS_META: Record<MatchStatus, { label: string; className: string }> = {
+  DRAFT: { label: 'Rascunho', className: 'border-border bg-secondary text-muted-foreground' },
+  OPEN: { label: 'Aberta', className: 'border-primary/30 bg-primary/10 text-primary' },
+  FINISHED: { label: 'Votação aberta', className: 'border-amber-500/30 bg-amber-500/15 text-amber-400' },
+  CLOSED: { label: 'Encerrada', className: 'border-red-500/30 bg-red-500/15 text-red-400' },
+};
+
+export function MatchCard({ match, season, group, onEdit }: MatchCardProps) {
   const [open, setOpen] = useState(false);
-  const isFinished = match.status === 'FINISHED';
+  const statusMeta = STATUS_META[match.status];
+  const hasScore = match.status === 'FINISHED' || match.status === 'CLOSED';
 
   return (
     <Card className="overflow-hidden bg-card/80">
-      <p className="border-b border-border/60 px-4 py-2 text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
-        {formatMatchDate(match.date)} <span className="text-border">•</span> {season.name}{' '}
-        <span className="text-border">•</span> {match.location} {formatMatchTime(match.date)}
-      </p>
+      <div className="flex items-center justify-between gap-2 border-b border-border/60 px-4 py-2">
+        <p className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
+          {formatMatchDate(match.date)} <span className="text-border">•</span> {season.name}{' '}
+          <span className="text-border">•</span> {match.location} {formatMatchTime(match.date)}
+        </p>
+        {onEdit ? (
+          <button
+            type="button"
+            onClick={onEdit}
+            className="flex shrink-0 items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+          >
+            <Pencil className="size-3" />
+            Editar
+          </button>
+        ) : null}
+      </div>
 
       <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 px-4 py-5">
         <TeamSide team="PRIMARY" group={group} />
 
         <div className="flex flex-col items-center gap-2">
-          {isFinished ? (
+          {hasScore ? (
             <>
               <div className="flex items-center gap-2">
                 <span
@@ -40,9 +61,9 @@ export function MatchCard({ match, season, group }: MatchCardProps) {
                 >
                   {match.whiteScore ?? 0}
                 </span>
-                <Badge className="gap-1 border-red-500/30 bg-red-500/15 px-2 py-0 text-[9px] font-bold uppercase tracking-wider text-red-400">
-                  <CheckCircle2 className="size-2.5" />
-                  Encerrada
+                <Badge className={cn('gap-1 px-2 py-0 text-[9px] font-bold uppercase tracking-wider', statusMeta.className)}>
+                  {match.status === 'CLOSED' ? <CheckCircle2 className="size-2.5" /> : <Clock className="size-2.5" />}
+                  {statusMeta.label}
                 </Badge>
                 <span
                   className="text-4xl font-black leading-none tabular-nums"
@@ -58,10 +79,18 @@ export function MatchCard({ match, season, group }: MatchCardProps) {
           ) : (
             <>
               <p className="text-2xl font-black leading-none tracking-tight text-muted-foreground">VS</p>
-              <Badge variant="gold" className="gap-1 px-2.5 py-0 text-[9px] font-bold uppercase tracking-wider">
-                <Clock className="size-2.5" />
-                Agendada
-              </Badge>
+              <div className="flex flex-col items-center gap-1">
+                <Badge className={cn('gap-1 px-2.5 py-0 text-[9px] font-bold uppercase tracking-wider', statusMeta.className)}>
+                  {match.status === 'DRAFT' ? <Clock className="size-2.5" /> : <Vote className="size-2.5" />}
+                  {statusMeta.label}
+                </Badge>
+                {match.status === 'OPEN' ? (
+                  <span className="flex items-center gap-1 text-[10px] font-semibold text-muted-foreground">
+                    <Users className="size-3" />
+                    {match.presenceCount} confirmados
+                  </span>
+                ) : null}
+              </div>
             </>
           )}
         </div>
@@ -75,6 +104,9 @@ export function MatchCard({ match, season, group }: MatchCardProps) {
         <span className="text-xs font-bold">{match.mvpPlayer?.name ?? 'A definir'}</span>
       </div>
 
+      {/* Banner de stats: só em FINISHED e só para confirmados + escalados. */}
+      {match.status === 'FINISHED' ? <VoteBanner matchId={match.id} /> : null}
+
       <Collapsible open={open} onOpenChange={setOpen}>
         <div className="flex items-center divide-x divide-border/60 border-t border-border/60">
           <CollapsibleTrigger className="flex flex-1 items-center justify-center gap-1 py-2 text-[10px] font-bold uppercase tracking-wide text-muted-foreground transition-colors hover:text-foreground">
@@ -82,11 +114,6 @@ export function MatchCard({ match, season, group }: MatchCardProps) {
             Escalação
             <ChevronDown className={cn('size-3.5 transition-transform', open && 'rotate-180')} />
           </CollapsibleTrigger>
-          {isFinished ? (
-            <div className="flex items-center px-2">
-              <VoteDialog matchId={match.id} />
-            </div>
-          ) : null}
         </div>
 
         <CollapsibleContent>{open ? <MatchDetails matchId={match.id} group={group} /> : null}</CollapsibleContent>
