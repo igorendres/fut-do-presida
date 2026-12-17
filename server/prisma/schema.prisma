@@ -74,6 +74,7 @@ model Player {
 
   group            Group         @relation(fields: [groupId], references: [id], onDelete: Cascade)
   matchPlayers     MatchPlayer[]
+  matchPresences   MatchPresence[]
   mvpMatches       Match[]       @relation("MatchMvp")
   antiMvpMatches   Match[]       @relation("MatchAntiMvp")
   votesGiven       MatchVote[]   @relation("VoteVoter")
@@ -90,7 +91,7 @@ model Match {
   seasonId       String
   date           DateTime
   location       String
-  status         String    @default("OPEN") // OPEN | FINISHED
+  status         String    @default("DRAFT") // DRAFT | OPEN | FINISHED | CLOSED (transição sempre manual do Admin)
   whiteScore     Int?
   blackScore     Int?
   chronicle      String?
@@ -104,10 +105,25 @@ model Match {
   antiMvpPlayer  Player?       @relation("MatchAntiMvp", fields: [antiMvpPlayerId], references: [id], onDelete: SetNull)
   players        MatchPlayer[]
   votes          MatchVote[]
+  presence       MatchPresence[]
 
   @@index([seasonId])
   @@index([mvpPlayerId])
   @@index([antiMvpPlayerId])
+}
+
+// Confirmação de presença manual do jogador (janela: status OPEN).
+model MatchPresence {
+  id        String   @id @default(cuid())
+  matchId   String
+  playerId  String
+  createdAt DateTime @default(now())
+
+  match  Match  @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  player Player @relation(fields: [playerId], references: [id], onDelete: Cascade)
+
+  @@unique([matchId, playerId])
+  @@index([playerId])
 }
 
 model MatchPlayer {

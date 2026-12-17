@@ -24,6 +24,14 @@ export function findByMatch(matchId: string) {
   });
 }
 
+// IDs das partidas onde o jogador já enviou submissão (barra de pendência + banner inicial).
+export function findVotedMatchIds(voterPlayerId: string) {
+  return prisma.matchVote.findMany({
+    where: { voterPlayerId },
+    select: { matchId: true },
+  }).then((rows) => rows.map((row) => row.matchId));
+}
+
 export function upsert(
   matchId: string,
   voterPlayerId: string,

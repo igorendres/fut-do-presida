@@ -2,13 +2,15 @@ import { BadRequestError, NotFoundError } from '../lib/errors.js';
 import * as matchRepository from '../repositories/match.repository.js';
 import * as voteRepository from '../repositories/match-vote.repository.js';
 import type { VoteWithPlayers } from '../repositories/match-vote.repository.js';
-import * as playerRepository from '../repositories/player.repository.js';
-import * as seasonRepository from '../repositories/season.repository.js';
 import type { SubmitVoteInput } from '../schemas/match-vote.schema.js';
 
 type VoteTally = {
   player: NonNullable<VoteWithPlayers['mvpTarget']>;
   votes: number;
+};
+
+type VoteViewer = {
+  playerId: string | null;
 };
 
 function tallyTargets(votes: VoteWithPlayers[], target: 'mvp' | 'anti') {
@@ -29,17 +31,10 @@ function tallyTargets(votes: VoteWithPlayers[], target: 'mvp' | 'anti') {
   );
 }
 
-function toVoteDto(vote: VoteWithPlayers) {
-  return {
-    id: vote.id,
-    voterPlayer: vote.voterPlayer,
-    mvpTarget: vote.mvpTarget,
-    antiMvpTarget: vote.antiMvpTarget,
-    createdAt: vote.createdAt,
-  };
-}
-
-export async function getVotes(matchId: string) {
+// Resposta só com o consolidado: identidade de quem votou nunca sai da API (voto secreto).
+// `viewerHasVoted` diz apenas se o próprio espectador já enviou o voto.
+// `progress` expõe quem enviou/quem falta entre os elegíveis (confirmados + escalados).
+export async function getVotes(matchId: string, viewer?: { playerId: string | null }) {
   const match = await matchRepository.findById(matchId);
   if (!match) {
     throw new NotFoundError('Partida não encontrada');
@@ -49,38 +44,64 @@ export async function getVotes(matchId: string) {
   const mvpTally = tallyTargets(votes, 'mvp');
   const antiMvpTally = tallyTargets(votes, 'anti');
 
+  const lineupIds = new Set(match.players.map((entry) => entry.playerId));
+  const submittedIds = new Set(votes.map((vote) => vote.voterPlayerId));
+  const eligible = match.presence.filter((entry) => lineupIds.has(entry.playerId));
+
   return {
     matchId,
     status: match.status,
-    votes: votes.map(toVoteDto),
+    viewerHasVoted: Boolean(viewer?.playerId && submittedIds.has(viewer.playerId)),
+    progress: {
+      submitted: eligible
+        .filter((entry) => submittedIds.has(entry.playerId))
+        .map((entry) => entry.player),
+      pending: eligible
+        .filter((entry) => !submittedIds.has(entry.playerId))
+        .map((entry) => entry.player),
+    },
     tally: {
       mvp: mvpTally,
-      antiMvp: antiMvpTally,
+      anti: antiMvpTally,
     },
     mvpPlayer: match.mvpPlayer,
     antiMvpPlayer: match.antiMvpPlayer,
   };
 }
 
-async function assertLineupPlayers(matchId: string, groupId: string, playerIds: string[]) {
-  const match = await matchRepository.findById(matchId);
-  if (!match) {
-    throw new NotFoundError('Partida não encontrada');
+type ConsolidateOverrides = {
+  mvpPlayerId?: string | null;
+  antiMvpPlayerId?: string | null;
+};
+
+// Sem desempate automático: empate exige escolha manual do Admin.
+function resolveWinner(
+  tally: VoteTally[],
+  override: string | null | undefined,
+  label: string,
+): string | null {
+  const top = tally.at(0);
+  if (!top) {
+    return null;
   }
 
-  const lineupIds = new Set(match.players.map((entry) => entry.playerId));
-  const outsiders = playerIds.filter((id) => !lineupIds.has(id));
-  if (outsiders.length > 0) {
-    throw new BadRequestError('Voto contém jogador fora da escalação da partida');
+  const tied = tally.filter((entry) => entry.votes === top.votes);
+
+  if (tied.length > 1) {
+    if (!override) {
+      const names = tied.map((entry) => entry.player.name).join(', ');
+      throw new BadRequestError(`Empate no ${label} (${top.votes} votos): escolha manualmente entre ${names}`);
+    }
+    if (!tied.some((entry) => entry.player.id === override)) {
+      throw new BadRequestError(`Escolha inválida para ${label}: apenas os jogadores empatados podem vencer`);
+    }
+    return override;
   }
 
-  const players = await playerRepository.findByIds(playerIds);
-  if (players.some((player) => player.groupId !== groupId)) {
-    throw new BadRequestError('Voto contém jogador de outro grupo');
-  }
+  return top.player.id;
 }
 
-export async function consolidateMatchVotes(matchId: string) {
+export async function consolidateMatchVotes(matchId: string, overrides: ConsolidateOverrides = {}) {
   const votes = await voteRepository.findByMatch(matchId);
   if (votes.length === 0) {
     return null;
@@ -89,36 +110,58 @@ export async function consolidateMatchVotes(matchId: string) {
   const mvpTally = tallyTargets(votes, 'mvp');
   const antiMvpTally = tallyTargets(votes, 'anti');
 
-  const mvpPlayerId = mvpTally.at(0)?.player.id ?? null;
-  const antiMvpPlayerId = antiMvpTally.at(0)?.player.id ?? null;
+  const mvpPlayerId = resolveWinner(mvpTally, overrides.mvpPlayerId, 'MVP');
+  const antiMvpPlayerId = resolveWinner(antiMvpTally, overrides.antiMvpPlayerId, 'MVP Inverso');
 
   await matchRepository.update(matchId, { mvpPlayerId, antiMvpPlayerId });
 
   return { mvpPlayerId, antiMvpPlayerId, mvpTally, antiMvpTally };
 }
 
-export async function submitVote(matchId: string, input: SubmitVoteInput) {
+export async function submitVote(matchId: string, input: SubmitVoteInput, viewer: VoteViewer) {
   const match = await matchRepository.findById(matchId);
   if (!match) {
     throw new NotFoundError('Partida não encontrada');
   }
 
-  const season = await seasonRepository.findById(match.seasonId);
-  if (!season) {
-    throw new NotFoundError('Temporada da partida não encontrada');
+  // Janela de votos/estatísticas: só no estado FINISHED (aberta até o Admin fechar em CLOSED).
+  if (match.status !== 'FINISHED') {
+    throw new BadRequestError('Votação indisponível: a partida não está na janela de votos');
   }
 
-  const targetIds = [input.voterPlayerId, input.mvpTargetId, input.antiMvpTargetId].filter(
+  if (!viewer.playerId) {
+    throw new BadRequestError('Vincule seu perfil para votar');
+  }
+
+  // Voto secreto: cada confirmado vota com o próprio perfil, sem representar terceiros.
+  if (input.voterPlayerId !== viewer.playerId) {
+    throw new BadRequestError('Voto secreto: vote com o seu próprio perfil');
+  }
+
+  const confirmed = new Set(match.presence.map((entry) => entry.playerId));
+  const lineupIds = new Set(match.players.map((entry) => entry.playerId));
+
+  // Regra estrita: voto só de confirmado + escalado. Sem presença, ninguém vota.
+  if (!confirmed.has(input.voterPlayerId) || !lineupIds.has(input.voterPlayerId)) {
+    throw new BadRequestError('Só jogadores confirmados e escalados votam');
+  }
+
+  const targetIds = [input.mvpTargetId, input.antiMvpTargetId].filter(
     (id): id is string => Boolean(id),
   );
-  await assertLineupPlayers(matchId, season.groupId, [...new Set(targetIds)]);
+  if (targetIds.some((id) => !confirmed.has(id) || !lineupIds.has(id))) {
+    throw new BadRequestError('Voto só pode mirar jogadores confirmados e escalados na partida');
+  }
 
   if (input.players) {
     const statIds = input.players.map((entry) => entry.playerId);
     if (new Set(statIds).size !== statIds.length) {
       throw new BadRequestError('Jogador repetido nos dados pós-partida');
     }
-    await assertLineupPlayers(matchId, season.groupId, statIds);
+    const statAllowed = (id: string) => lineupIds.has(id) && confirmed.has(id);
+    if (statIds.some((id) => !statAllowed(id))) {
+      throw new BadRequestError('Estatísticas só para escalação confirmada na partida');
+    }
     await voteRepository.updatePlayerStats(matchId, input.players);
   }
 
@@ -131,5 +174,5 @@ export async function submitVote(matchId: string, input: SubmitVoteInput) {
 
   await consolidateMatchVotes(matchId);
 
-  return getVotes(matchId);
+  return getVotes(matchId, viewer);
 }

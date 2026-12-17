@@ -1,24 +1,35 @@
 import type { Request, Response } from 'express';
+import { getViewer } from '../lib/auth.js';
 import { idParamSchema } from '../schemas/common.js';
 import {
   autoBalanceTeamsSchema,
   createMatchSchema,
-  finishMatchSchema,
   matchListQuerySchema,
+  setMatchPresenceSchema,
   setMatchTeamsSchema,
+  transitionMatchSchema,
   updateMatchSchema,
 } from '../schemas/match.schema.js';
 import * as matchService from '../services/match.service.js';
 
 export async function listMatches(req: Request, res: Response) {
   const query = matchListQuerySchema.parse(req.query);
-  const matches = await matchService.listMatches(query);
+  const viewer = await getViewer(req);
+  const matches = await matchService.listMatches(query, viewer);
+  res.json(matches);
+}
+
+// Pendências do espectador (banner da tela principal).
+export async function listPendingMatches(req: Request, res: Response) {
+  const viewer = await getViewer(req);
+  const matches = await matchService.listPendingSubmissions(viewer);
   res.json(matches);
 }
 
 export async function getMatch(req: Request, res: Response) {
   const { id } = idParamSchema.parse(req.params);
-  const match = await matchService.getMatch(id);
+  const viewer = await getViewer(req);
+  const match = await matchService.getMatch(id, viewer);
   res.json(match);
 }
 
@@ -35,10 +46,17 @@ export async function updateMatch(req: Request, res: Response) {
   res.json(match);
 }
 
-export async function finishMatch(req: Request, res: Response) {
+export async function updateMatchStatus(req: Request, res: Response) {
   const { id } = idParamSchema.parse(req.params);
-  const input = finishMatchSchema.parse(req.body);
-  const match = await matchService.finishMatch(id, input);
+  const input = transitionMatchSchema.parse(req.body);
+  const match = await matchService.transitionMatch(id, input);
+  res.json(match);
+}
+
+export async function setMatchPresence(req: Request, res: Response) {
+  const { id } = idParamSchema.parse(req.params);
+  const input = setMatchPresenceSchema.parse(req.body);
+  const match = await matchService.setPresence(id, input);
   res.json(match);
 }
 

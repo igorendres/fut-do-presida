@@ -3,12 +3,14 @@ import * as matchRepository from '../repositories/match.repository.js';
 import type { MatchDetail, MatchListItem } from '../repositories/match.repository.js';
 import * as playerRepository from '../repositories/player.repository.js';
 import * as seasonRepository from '../repositories/season.repository.js';
+import * as voteRepository from '../repositories/match-vote.repository.js';
 import type {
   AutoBalanceTeamsInput,
   CreateMatchInput,
-  FinishMatchInput,
   MatchPlayerInput,
+  SetMatchPresenceInput,
   SetMatchTeamsInput,
+  TransitionMatchInput,
   UpdateMatchInput,
 } from '../schemas/match.schema.js';
 import type { Team } from '../schemas/enums.js';
@@ -18,6 +20,11 @@ import { consolidateMatchVotes } from './vote.service.js';
 
 type MatchListQuery = {
   seasonId?: string;
+};
+
+type Viewer = {
+  isAdmin: boolean;
+  playerId: string | null;
 };
 
 function toMatchListItem(match: MatchListItem) {
@@ -32,6 +39,7 @@ function toMatchListItem(match: MatchListItem) {
     chronicle: match.chronicle,
     mvpPlayer: match.mvpPlayer,
     antiMvpPlayer: match.antiMvpPlayer,
+    presenceCount: match.presence.length,
   };
 }
 
@@ -71,11 +79,8 @@ function toMatchDetail(match: MatchDetail) {
         players: teamLineup('SECONDARY'),
       },
     },
-    votes: match.votes.map((vote) => ({
-      voterPlayer: vote.voterPlayer,
-      mvpTarget: vote.mvpTarget,
-      antiMvpTarget: vote.antiMvpTarget,
-    })),
+    // Votos individuais NÃO são expostos (voto secreto): só o consolidado (MVP/Anti-MVP).
+    presence: match.presence.map((entry) => entry.player),
   };
 }
 
@@ -159,25 +164,51 @@ function toWriteLineup(players: MatchPlayerInput[]) {
   }));
 }
 
-export async function listMatches(query: MatchListQuery) {
+async function loadMatchDetail(id: string) {
+  const match = await getExistingMatch(id);
+  return toMatchDetail(match);
+}
+
+// Edição de times só antes da partida terminar (DRAFT/OPEN).
+function assertTeamsEditable(match: { status: string }) {
+  if (match.status !== 'DRAFT' && match.status !== 'OPEN') {
+    throw new BadRequestError('Times só podem ser alterados antes do fim da partida');
+  }
+}
+
+export async function listMatches(query: MatchListQuery, viewer: Viewer) {
   const season = await resolveSeason(query.seasonId);
   const matches = await matchRepository.findManyBySeason(season.id);
 
+  // Rascunho é visível apenas para Admins.
+  const visible = viewer.isAdmin ? matches : matches.filter((match) => match.status !== 'DRAFT');
+
   return {
     season: toSeasonDto(season),
-    matches: matches.map(toMatchListItem),
+    matches: visible.map(toMatchListItem),
   };
 }
 
-export async function getMatch(id: string) {
+export async function getMatch(id: string, viewer: Viewer) {
   const match = await getExistingMatch(id);
+
+  if (match.status === 'DRAFT' && !viewer.isAdmin) {
+    throw new NotFoundError('Partida não encontrada');
+  }
+
   return toMatchDetail(match);
 }
 
 export async function createMatch(input: CreateMatchInput) {
   const season = await resolveSeason(input.seasonId);
 
-  await assertLineup(input.players, season.groupId);
+  // Escalação exige confirmação de presença — e presença só existe com a partida criada.
+  if (input.players.length > 0) {
+    throw new BadRequestError(
+      'Escalação só com jogadores confirmados: crie a partida, abra e confirme presença antes de escalar',
+    );
+  }
+
   await assertMatchPeople(input, season.groupId);
 
   const match = await matchRepository.create({
@@ -204,10 +235,10 @@ export async function updateMatch(id: string, input: UpdateMatchInput) {
 
   await assertMatchPeople(input, season.groupId);
 
+  // Placar é edição manual livre do Admin: sem validação contra gols lançados.
   const match = await matchRepository.update(id, {
     date: input.date,
     location: input.location,
-    status: input.status,
     whiteScore: input.whiteScore,
     blackScore: input.blackScore,
     chronicle: input.chronicle,
@@ -218,63 +249,111 @@ export async function updateMatch(id: string, input: UpdateMatchInput) {
   return toMatchDetail(match);
 }
 
-export async function finishMatch(id: string, input: FinishMatchInput) {
+export async function transitionMatch(id: string, input: TransitionMatchInput) {
   const existing = await getExistingMatch(id);
+
+  // Troca sempre manual do Admin, sem regras automáticas de tempo/quórum.
+  if (existing.status === input.status) {
+    return loadMatchDetail(id);
+  }
+
+  // Fechar a janela consolida os votos (empate exige escolha manual no input).
+  if (input.status === 'CLOSED') {
+    await consolidateMatchVotes(id, {
+      mvpPlayerId: input.mvpPlayerId,
+      antiMvpPlayerId: input.antiMvpPlayerId,
+    });
+  }
+
+  const match = await matchRepository.update(id, { status: input.status });
+  return toMatchDetail(match);
+}
+
+// Partidas FINISHED onde o espectador participou (confirmado + escalado) e ainda não enviou stats.
+export async function listPendingSubmissions(viewer: Viewer) {
+  if (!viewer.playerId) {
+    return { matches: [] };
+  }
+
+  const season = await resolveSeason();
+  const [matches, votedIds, lineupIds] = await Promise.all([
+    matchRepository.findManyBySeason(season.id),
+    voteRepository.findVotedMatchIds(viewer.playerId),
+    matchRepository.findLineupMatchIdsByPlayer(viewer.playerId),
+  ]);
+
+  const voted = new Set(votedIds);
+  const lined = new Set(lineupIds);
+
+  const pending = matches.filter(
+    (match) =>
+      match.status === 'FINISHED' &&
+      !voted.has(match.id) &&
+      lined.has(match.id) &&
+      match.presence.some((entry) => entry.playerId === viewer.playerId),
+  );
+
+  return { matches: pending.map(toMatchListItem) };
+}
+
+export async function setPresence(id: string, input: SetMatchPresenceInput) {
+  const existing = await getExistingMatch(id);
+
+  if (existing.status !== 'DRAFT' && existing.status !== 'OPEN') {
+    throw new BadRequestError('Presença só pode ser alterada antes do fim da partida');
+  }
+
   const season = await getMatchSeason(existing);
+  await assertPlayerBelongsToGroup(input.playerId, season.groupId, 'Jogador');
 
-  if (input.players) {
-    await assertLineup(input.players, season.groupId);
+  if (input.present) {
+    await matchRepository.addPresence(id, input.playerId);
+  } else {
+    await matchRepository.removePresence(id, input.playerId);
   }
 
-  await assertMatchPeople(input, season.groupId);
-
-  const mvpPlayerId = input.mvpPlayerId === undefined ? existing.mvpPlayerId : input.mvpPlayerId;
-  const antiMvpPlayerId =
-    input.antiMvpPlayerId === undefined ? existing.antiMvpPlayerId : input.antiMvpPlayerId;
-
-  await matchRepository.update(id, {
-    status: 'FINISHED',
-    whiteScore: input.whiteScore,
-    blackScore: input.blackScore,
-    chronicle: input.chronicle,
-    mvpPlayerId,
-    antiMvpPlayerId,
-  });
-
-  if (input.players) {
-    await matchRepository.replacePlayers(id, toWriteLineup(input.players));
-  }
-
-  await consolidateMatchVotes(id);
-
-  return getMatch(id);
+  return loadMatchDetail(id);
 }
 
 export async function setTeams(id: string, input: SetMatchTeamsInput) {
   const existing = await getExistingMatch(id);
   const season = await getMatchSeason(existing);
 
+  assertTeamsEditable(existing);
   await assertLineup(input.players, season.groupId);
-  await matchRepository.replacePlayers(id, toWriteLineup(input.players));
 
-  return getMatch(id);
+  // Regra: escalar também confirma presença — quem entra em campo fica confirmado.
+  const confirmed = new Set(existing.presence.map((entry) => entry.playerId));
+  const toConfirm = input.players
+    .map((entry) => entry.playerId)
+    .filter((playerId) => !confirmed.has(playerId));
+
+  await matchRepository.replacePlayers(id, toWriteLineup(input.players));
+  await matchRepository.addPresenceMany(id, toConfirm);
+
+  return loadMatchDetail(id);
 }
 
 export async function autoBalanceTeams(id: string, input: AutoBalanceTeamsInput) {
   const existing = await getExistingMatch(id);
   const season = await getMatchSeason(existing);
 
-  const roster = await playerRepository.findManyByGroup(season.groupId);
-  const requestedIds = input.playerIds;
+  assertTeamsEditable(existing);
 
-  const selected = requestedIds ? roster.filter((player) => requestedIds.includes(player.id)) : roster;
-
-  if (selected.length < 2) {
-    throw new BadRequestError('São necessários pelo menos 2 jogadores para montar os times');
+  // Sorteio usa só quem confirmou presença — nunca o elenco inteiro cadastrado.
+  const presentIds = new Set(existing.presence.map((entry) => entry.playerId));
+  if (presentIds.size < 2) {
+    throw new BadRequestError('Sorteio exige pelo menos 2 jogadores com presença confirmada');
   }
 
-  if (requestedIds && selected.length !== requestedIds.length) {
-    throw new BadRequestError('Um ou mais jogadores informados não pertencem ao grupo');
+  const roster = await playerRepository.findManyByGroup(season.groupId);
+  const requestedIds = input.playerIds;
+  const selected = roster.filter(
+    (player) => presentIds.has(player.id) && (!requestedIds || requestedIds.includes(player.id)),
+  );
+
+  if (selected.length < 2) {
+    throw new BadRequestError('São necessários pelo menos 2 jogadores confirmados para montar os times');
   }
 
   const assignments = balanceTeams(selected, input.teamSize);
@@ -289,7 +368,7 @@ export async function autoBalanceTeams(id: string, input: AutoBalanceTeamsInput)
 
   await matchRepository.replacePlayers(id, toWriteLineup(lineup));
 
-  return getMatch(id);
+  return loadMatchDetail(id);
 }
 
 export async function deleteMatch(id: string) {

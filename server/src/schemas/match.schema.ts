@@ -14,11 +14,11 @@ export const matchPlayerInputSchema = z.object({
   goalsConcededAsGk: statSchema,
 });
 
+// Status NÃO faz parte do update comum: troca só via PATCH /matches/:id/status (máquina de estados).
 const matchFieldsSchema = z.object({
   seasonId: idSchema,
   date: dateSchema,
   location: locationSchema,
-  status: matchStatusSchema,
   whiteScore: scoreSchema.nullish(),
   blackScore: scoreSchema.nullish(),
   chronicle: chronicleSchema,
@@ -26,54 +26,29 @@ const matchFieldsSchema = z.object({
   antiMvpPlayerId: idSchema.nullish(),
 });
 
-function validateFinishedResult(
-  match: {
-    status?: string;
-    whiteScore?: number | null;
-    blackScore?: number | null;
-    mvpPlayerId?: string | null;
-    antiMvpPlayerId?: string | null;
-  },
-  ctx: z.RefinementCtx,
-) {
-  if (match.status !== 'FINISHED') {
-    return;
-  }
-
-  if (match.whiteScore === null || match.whiteScore === undefined) {
-    ctx.addIssue({ code: 'custom', message: 'Placar do time primário obrigatório', path: ['whiteScore'] });
-  }
-
-  if (match.blackScore === null || match.blackScore === undefined) {
-    ctx.addIssue({ code: 'custom', message: 'Placar do time secundário obrigatório', path: ['blackScore'] });
-  }
-
-  if (match.mvpPlayerId && match.mvpPlayerId === match.antiMvpPlayerId) {
-    ctx.addIssue({
-      code: 'custom',
-      message: 'MVP e Anti-MVP não podem ser o mesmo jogador',
-      path: ['antiMvpPlayerId'],
-    });
-  }
-}
-
 export const createMatchSchema = matchFieldsSchema
   .extend({
     seasonId: idSchema.optional(),
-    status: matchStatusSchema.default('OPEN'),
+    status: matchStatusSchema.default('DRAFT'),
     players: z.array(matchPlayerInputSchema).default([]),
   })
-  .superRefine(validateFinishedResult);
+  .refine((match) => match.status === 'DRAFT' || match.status === 'OPEN', {
+    message: 'Partida nova só pode nascer em Rascunho ou Aberta',
+    path: ['status'],
+  });
 
-export const updateMatchSchema = matchFieldsSchema.partial().superRefine(validateFinishedResult);
+export const updateMatchSchema = matchFieldsSchema.partial();
 
-export const finishMatchSchema = z.object({
-  whiteScore: scoreSchema,
-  blackScore: scoreSchema,
-  chronicle: chronicleSchema,
+export const transitionMatchSchema = z.object({
+  status: matchStatusSchema,
+  // Escolha manual do Admin apenas em empate de MVP/MVP Inverso ao fechar.
   mvpPlayerId: idSchema.nullish(),
   antiMvpPlayerId: idSchema.nullish(),
-  players: z.array(matchPlayerInputSchema).optional(),
+});
+
+export const setMatchPresenceSchema = z.object({
+  playerId: idSchema,
+  present: z.boolean(),
 });
 
 export const setMatchTeamsSchema = z.object({
@@ -92,6 +67,7 @@ export const matchListQuerySchema = z.object({
 export type MatchPlayerInput = z.infer<typeof matchPlayerInputSchema>;
 export type CreateMatchInput = z.infer<typeof createMatchSchema>;
 export type UpdateMatchInput = z.infer<typeof updateMatchSchema>;
-export type FinishMatchInput = z.infer<typeof finishMatchSchema>;
+export type TransitionMatchInput = z.infer<typeof transitionMatchSchema>;
+export type SetMatchPresenceInput = z.infer<typeof setMatchPresenceSchema>;
 export type SetMatchTeamsInput = z.infer<typeof setMatchTeamsSchema>;
 export type AutoBalanceTeamsInput = z.infer<typeof autoBalanceTeamsSchema>;

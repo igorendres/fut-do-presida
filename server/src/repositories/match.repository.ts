@@ -5,6 +5,7 @@ import { playerSummarySelect } from './player.repository.js';
 export const matchListInclude = {
   mvpPlayer: { select: playerSummarySelect },
   antiMvpPlayer: { select: playerSummarySelect },
+  presence: { select: { playerId: true } },
 } satisfies Prisma.MatchInclude;
 
 export const matchDetailInclude = {
@@ -14,12 +15,9 @@ export const matchDetailInclude = {
     include: { player: { select: playerSummarySelect } },
     orderBy: { player: { name: 'asc' } },
   },
-  votes: {
-    include: {
-      voterPlayer: { select: playerSummarySelect },
-      mvpTarget: { select: playerSummarySelect },
-      antiMvpTarget: { select: playerSummarySelect },
-    },
+  presence: {
+    include: { player: { select: playerSummarySelect } },
+    orderBy: { createdAt: 'asc' },
   },
 } satisfies Prisma.MatchInclude;
 
@@ -55,9 +53,10 @@ export function findManyBySeason(seasonId: string, range?: DateRange) {
   });
 }
 
+// Consolidação/ranking só contam partidas com janela de votação encerrada (FINISHED ou CLOSED).
 export function findFinishedBySeason(seasonId: string, range?: DateRange) {
   return prisma.match.findMany({
-    where: { seasonId, status: 'FINISHED', date: dateFilter(range) },
+    where: { seasonId, status: { in: ['FINISHED', 'CLOSED'] }, date: dateFilter(range) },
     orderBy: { date: 'desc' },
     include: matchDetailInclude,
   });
@@ -86,4 +85,35 @@ export function replacePlayers(matchId: string, players: MatchPlayerWrite[]) {
 
 export function remove(id: string) {
   return prisma.match.delete({ where: { id } });
+}
+
+// Partidas em que o jogador está escalado (uma das equipes).
+export function findLineupMatchIdsByPlayer(playerId: string) {
+  return prisma.matchPlayer.findMany({
+    where: { playerId },
+    select: { matchId: true },
+  }).then((rows) => rows.map((row) => row.matchId));
+}
+
+export function addPresence(matchId: string, playerId: string) {
+  return prisma.matchPresence.upsert({
+    where: { matchId_playerId: { matchId, playerId } },
+    create: { matchId, playerId },
+    update: {},
+  });
+}
+
+// Escalar confirma presença em lote (upsert idempotente via skipDuplicates).
+export function addPresenceMany(matchId: string, playerIds: string[]) {
+  if (playerIds.length === 0) {
+    return Promise.resolve(0);
+  }
+  return prisma.matchPresence.createMany({
+    data: playerIds.map((playerId) => ({ matchId, playerId })),
+    skipDuplicates: true,
+  });
+}
+
+export function removePresence(matchId: string, playerId: string) {
+  return prisma.matchPresence.deleteMany({ where: { matchId, playerId } });
 }

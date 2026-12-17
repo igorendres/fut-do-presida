@@ -3,7 +3,7 @@ import { z } from 'zod';
 export const PLAYER_POSITIONS = ['GOL', 'ZAG', 'LAT', 'VOL', 'MEI', 'ATA'] as const;
 export const PLAYER_TYPES = ['MENSALISTA', 'AVULSO'] as const;
 export const PLAYER_ROLES = ['ADMIN', 'PLAYER'] as const;
-export const MATCH_STATUSES = ['OPEN', 'FINISHED'] as const;
+export const MATCH_STATUSES = ['DRAFT', 'OPEN', 'FINISHED', 'CLOSED'] as const;
 export const TEAMS = ['PRIMARY', 'SECONDARY'] as const;
 export const BADGE_SCOPES = ['SEASON', 'CAREER'] as const;
 export const BADGE_TIERS = ['GRAY', 'BRONZE', 'SILVER', 'GOLD', 'PLATINUM'] as const;

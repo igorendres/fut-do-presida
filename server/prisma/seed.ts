@@ -25,7 +25,7 @@ type MatchPlayerSeed = {
 type MatchSeed = {
   date: string;
   location: string;
-  status: 'OPEN' | 'FINISHED';
+  status: 'DRAFT' | 'OPEN' | 'FINISHED' | 'CLOSED';
   whiteScore: number | null;
   blackScore: number | null;
   chronicle: string | null;
