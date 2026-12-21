@@ -43,14 +43,14 @@ const ITEMS: SettingsItem[] = [
     title: 'Meu Perfil',
     description: 'Foto, nome, apelido e posição',
     icon: UserRound,
-    tone: 'bg-sky-500/10 text-sky-400',
+    tone: 'bg-tint-sky/10 text-tint-sky',
   },
   {
     id: 'teams',
     title: 'Times',
     description: 'Nomes, cores e escudos 100% customizados',
     icon: Shield,
-    tone: 'bg-emerald-500/10 text-emerald-400',
+    tone: 'bg-success/10 text-success',
     adminOnly: true,
   },
   {
@@ -58,7 +58,7 @@ const ITEMS: SettingsItem[] = [
     title: 'Badges',
     description: 'Ative, edite níveis e reordene conquistas',
     icon: Medal,
-    tone: 'bg-violet-500/10 text-violet-400',
+    tone: 'bg-tint-violet/10 text-tint-violet',
     adminOnly: true,
   },
   {
@@ -66,7 +66,7 @@ const ITEMS: SettingsItem[] = [
     title: 'Jogadores',
     description: 'Convites, tipo, posição e permissões',
     icon: Users,
-    tone: 'bg-sky-500/10 text-sky-400',
+    tone: 'bg-tint-sky/10 text-tint-sky',
     adminOnly: true,
   },
   {
@@ -74,7 +74,7 @@ const ITEMS: SettingsItem[] = [
     title: 'Gestão',
     description: 'Organização, competição e financeiro',
     icon: Briefcase,
-    tone: 'bg-violet-500/10 text-violet-400',
+    tone: 'bg-tint-violet/10 text-tint-violet',
     adminOnly: true,
   },
   {
@@ -82,14 +82,14 @@ const ITEMS: SettingsItem[] = [
     title: 'Trocar Grupo',
     description: 'Alterne o grupo ativo do aplicativo',
     icon: RefreshCw,
-    tone: 'bg-orange-500/10 text-orange-400',
+    tone: 'bg-tint-orange/10 text-tint-orange',
   },
   {
     id: 'logout',
     title: 'Sair',
     description: 'Encerrar sua sessão no aplicativo',
     icon: LogOut,
-    tone: 'bg-red-500/10 text-red-400',
+    tone: 'bg-destructive/10 text-destructive',
   },
 ];
 

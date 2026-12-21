@@ -8,6 +8,7 @@ export default {
     extend: {
       colors: {
         border: 'hsl(var(--border))',
+        overlay: 'hsl(var(--overlay))',
         input: 'hsl(var(--input))',
         ring: 'hsl(var(--ring))',
         background: 'hsl(var(--background))',
@@ -32,6 +33,16 @@ export default {
           DEFAULT: 'hsl(var(--accent))',
           foreground: 'hsl(var(--accent-foreground))',
         },
+        success: 'hsl(var(--success))',
+        warning: 'hsl(var(--warning))',
+        'tint-sky': 'hsl(var(--tint-sky))',
+        'tint-violet': 'hsl(var(--tint-violet))',
+        'tint-teal': 'hsl(var(--tint-teal))',
+        'tint-yellow': 'hsl(var(--tint-yellow))',
+        'tint-orange': 'hsl(var(--tint-orange))',
+        'tint-cyan': 'hsl(var(--tint-cyan))',
+        'tint-slate': 'hsl(var(--tint-slate))',
+        'tint-zinc': 'hsl(var(--tint-zinc))',
         popover: {
           DEFAULT: 'hsl(var(--popover))',
           foreground: 'hsl(var(--popover-foreground))',

@@ -36,9 +36,9 @@ export function VoteBanner({ matchId }: VoteBannerProps) {
 
   if (hasVoted) {
     return (
-      <div className="flex items-center gap-2 border-t border-emerald-500/25 bg-emerald-500/10 px-4 py-2.5">
-        <CheckCircle2 className="size-4 shrink-0 text-emerald-400" />
-        <p className="text-[11px] font-semibold leading-tight text-emerald-400">
+      <div className="flex items-center gap-2 border-t border-success/25 bg-success/10 px-4 py-2.5">
+        <CheckCircle2 className="size-4 shrink-0 text-success" />
+        <p className="text-[11px] font-semibold leading-tight text-success">
           Stats enviados — seus votos, gols e assistências já foram registrados.
         </p>
       </div>
@@ -46,10 +46,10 @@ export function VoteBanner({ matchId }: VoteBannerProps) {
   }
 
   return (
-    <div className="flex items-center justify-between gap-3 border-t border-amber-500/30 bg-amber-500/10 px-4 py-2.5">
+    <div className="flex items-center justify-between gap-3 border-t border-warning/30 bg-warning/10 px-4 py-2.5">
       <div className="flex min-w-0 items-center gap-2">
-        <Send className="size-4 shrink-0 text-amber-400" />
-        <p className="text-[11px] font-semibold leading-tight text-amber-300">
+        <Send className="size-4 shrink-0 text-warning" />
+        <p className="text-[11px] font-semibold leading-tight text-warning">
           Partida terminada: envie seus stats — voto (MVP/pior), gols e assistências.
         </p>
       </div>

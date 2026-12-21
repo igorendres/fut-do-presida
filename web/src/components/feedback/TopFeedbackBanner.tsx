@@ -40,7 +40,7 @@ export function TopFeedbackBanner({ feedback, onDismiss }: TopFeedbackBannerProp
       className={cn(
         'pointer-events-auto fixed left-1/2 top-20 z-[60] flex w-[calc(100%-2rem)] max-w-md -translate-x-1/2 animate-in items-start gap-2.5 rounded-xl border px-3.5 py-3 shadow-2xl backdrop-blur-xl duration-200 fade-in slide-in-from-top-2',
         success
-          ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-200'
+          ? 'border-success/40 bg-success/15 text-success'
           : 'border-destructive/50 bg-destructive/15 text-destructive',
       )}
     >

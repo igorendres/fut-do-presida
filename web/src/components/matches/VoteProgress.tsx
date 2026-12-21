@@ -2,6 +2,7 @@ import { CheckCircle2, Clock } from 'lucide-react';
 import { Progress } from '@/components/ui/progress';
 import { useAsyncData } from '@/hooks/use-async-data';
 import { getMatchVotes } from '@/lib/api';
+import { cn } from '@/lib/utils';
 import type { PlayerSummary } from '@/types/api';
 
 type VoteProgressProps = {
@@ -20,11 +21,12 @@ function ChipList({ players, tone }: { players: PlayerSummary[]; tone: 'done' | 
       {players.map((player) => (
         <li
           key={player.id}
-          className={`flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-medium ${
+          className={cn(
+            'flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-medium',
             done
-              ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-400'
-              : 'border-amber-500/30 bg-amber-500/10 text-amber-300'
-          }`}
+              ? 'border-success/30 bg-success/10 text-success'
+              : 'border-warning/30 bg-warning/10 text-warning',
+          )}
         >
           {done ? <CheckCircle2 className="size-3" /> : <Clock className="size-3" />}
           {player.name}
@@ -61,12 +63,12 @@ export function VoteProgress({ matchId }: VoteProgressProps) {
       <Progress value={percent} aria-label={`${percent}% dos confirmados enviaram`} />
 
       <div className="space-y-1.5">
-        <p className="text-[9px] font-bold uppercase tracking-wide text-emerald-400">Enviaram</p>
+        <p className="text-[9px] font-bold uppercase tracking-wide text-success">Enviaram</p>
         <ChipList players={submitted} tone="done" />
       </div>
 
       <div className="space-y-1.5">
-        <p className="text-[9px] font-bold uppercase tracking-wide text-amber-400">Pendentes</p>
+        <p className="text-[9px] font-bold uppercase tracking-wide text-warning">Pendentes</p>
         <ChipList players={pending} tone="pending" />
       </div>
     </div>

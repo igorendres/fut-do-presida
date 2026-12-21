@@ -15,20 +15,20 @@ type PlayersListProps = {
 
 const LEGEND = [
   { short: 'J', label: 'Jogos', className: 'text-muted-foreground' },
-  { short: 'V', label: 'Vitórias', className: 'text-emerald-400' },
+  { short: 'V', label: 'Vitórias', className: 'text-success' },
   { short: 'E', label: 'Empates', className: 'text-primary' },
-  { short: 'D', label: 'Derrotas', className: 'text-red-400' },
-  { short: 'G', label: 'Gols', className: 'text-sky-400' },
-  { short: 'A', label: 'Assistências', className: 'text-violet-300' },
+  { short: 'D', label: 'Derrotas', className: 'text-destructive' },
+  { short: 'G', label: 'Gols', className: 'text-tint-sky' },
+  { short: 'A', label: 'Assistências', className: 'text-tint-violet' },
 ];
 
 const POSITION_STYLES: Record<string, string> = {
-  GOL: 'border-yellow-500/30 bg-yellow-500/10 text-yellow-400',
-  ZAG: 'border-sky-500/30 bg-sky-500/10 text-sky-400',
-  LAT: 'border-emerald-500/30 bg-emerald-500/10 text-emerald-400',
-  VOL: 'border-teal-500/30 bg-teal-500/10 text-teal-400',
-  MEI: 'border-violet-500/30 bg-violet-500/10 text-violet-300',
-  ATA: 'border-red-500/30 bg-red-500/10 text-red-400',
+  GOL: 'border-tint-yellow/30 bg-tint-yellow/10 text-tint-yellow',
+  ZAG: 'border-tint-sky/30 bg-tint-sky/10 text-tint-sky',
+  LAT: 'border-success/30 bg-success/10 text-success',
+  VOL: 'border-tint-teal/30 bg-tint-teal/10 text-tint-teal',
+  MEI: 'border-tint-violet/30 bg-tint-violet/10 text-tint-violet',
+  ATA: 'border-destructive/30 bg-destructive/10 text-destructive',
 };
 
 export function PlayersList({ players }: PlayersListProps) {
@@ -101,7 +101,7 @@ function PlayerRow({ row, expanded, onToggle }: { row: StatsPlayerSummary; expan
         type="button"
         onClick={onToggle}
         aria-expanded={expanded}
-        className="flex w-full items-center gap-2.5 py-2 text-left transition-colors hover:bg-white/[0.02]"
+        className="flex w-full items-center gap-2.5 py-2 text-left transition-colors hover:bg-muted/60"
       >
         <Avatar className="size-7 shrink-0 border border-border">
           {row.player.avatarUrl ? <AvatarImage src={row.player.avatarUrl} alt="" /> : null}

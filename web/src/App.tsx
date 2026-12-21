@@ -4,6 +4,7 @@ import { AuthProvider } from '@/auth/AuthProvider';
 import { RequireAuth, RequireGuest, RequireOnboarding } from '@/auth/RequireAuth';
 import { FeedbackProvider } from '@/components/feedback/FeedbackProvider';
 import { AppShell } from '@/components/layout/AppShell';
+import { ThemeProvider } from '@/components/theme/ThemeProvider';
 
 const RankingPage = lazy(() => import('@/pages/Ranking').then((module) => ({ default: module.RankingPage })));
 const PartidasPage = lazy(() => import('@/pages/Partidas').then((module) => ({ default: module.PartidasPage })));
@@ -23,43 +24,45 @@ const OnboardingPage = lazy(() =>
 
 export function App() {
   return (
-    <FeedbackProvider>
-      <AuthProvider>
-        <BrowserRouter>
-          <Routes>
-            <Route
-              path="/login"
-              element={
-                <RequireGuest>
-                  <LoginPage />
-                </RequireGuest>
-              }
-            />
-            <Route
-              path="/onboarding"
-              element={
-                <RequireOnboarding>
-                  <OnboardingPage />
-                </RequireOnboarding>
-              }
-            />
-            <Route
-              element={
-                <RequireAuth>
-                  <AppShell />
-                </RequireAuth>
-              }
-            >
-              <Route index element={<RankingPage />} />
-              <Route path="partidas" element={<PartidasPage />} />
-              <Route path="partidas/:id" element={<PartidaEditarPage />} />
-              <Route path="estatisticas" element={<EstatisticasPage />} />
-              <Route path="configuracoes" element={<ConfiguracoesPage />} />
-              <Route path="*" element={<Navigate to="/" replace />} />
-            </Route>
-          </Routes>
-        </BrowserRouter>
-      </AuthProvider>
-    </FeedbackProvider>
+    <ThemeProvider>
+      <FeedbackProvider>
+        <AuthProvider>
+          <BrowserRouter>
+            <Routes>
+              <Route
+                path="/login"
+                element={
+                  <RequireGuest>
+                    <LoginPage />
+                  </RequireGuest>
+                }
+              />
+              <Route
+                path="/onboarding"
+                element={
+                  <RequireOnboarding>
+                    <OnboardingPage />
+                  </RequireOnboarding>
+                }
+              />
+              <Route
+                element={
+                  <RequireAuth>
+                    <AppShell />
+                  </RequireAuth>
+                }
+              >
+                <Route index element={<RankingPage />} />
+                <Route path="partidas" element={<PartidasPage />} />
+                <Route path="partidas/:id" element={<PartidaEditarPage />} />
+                <Route path="estatisticas" element={<EstatisticasPage />} />
+                <Route path="configuracoes" element={<ConfiguracoesPage />} />
+                <Route path="*" element={<Navigate to="/" replace />} />
+              </Route>
+            </Routes>
+          </BrowserRouter>
+        </AuthProvider>
+      </FeedbackProvider>
+    </ThemeProvider>
   );
 }

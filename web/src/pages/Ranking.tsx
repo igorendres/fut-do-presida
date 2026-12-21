@@ -18,12 +18,6 @@ const SORT_TABS: Array<{ value: RankingSortBy; label: string; column: 'V' | 'G' 
   { value: 'assists', label: 'Assistências', column: 'A' },
 ];
 
-const TROPHY_COLORS: Record<number, string> = {
-  1: '#F5B800',
-  2: '#C0C7D1',
-  3: '#CD7F32',
-};
-
 const STAT_COLUMNS = ['J', 'V', 'E', 'D', 'G', 'A'] as const;
 
 export function RankingPage() {
@@ -43,7 +37,7 @@ export function RankingPage() {
             <TabsTrigger
               key={tab.value}
               value={tab.value}
-              className="h-8 rounded-lg text-xs data-[state=active]:border data-[state=active]:border-white/25 data-[state=active]:bg-background data-[state=active]:text-foreground sm:text-sm"
+              className="h-8 rounded-lg text-xs data-[state=active]:border data-[state=active]:border-border data-[state=active]:bg-background data-[state=active]:text-foreground sm:text-sm"
             >
               {tab.label}
             </TabsTrigger>
@@ -68,7 +62,7 @@ export function RankingPage() {
             <TableRow className="border-border/80 hover:bg-transparent">
               <TableHead className="h-9 w-[62%] px-0 text-left sm:w-auto">
                 <span className="flex items-center gap-1.5 text-[11px] font-medium normal-case tracking-normal text-muted-foreground">
-                  <Crown className="size-3.5" style={{ color: 'var(--team-secondary, #DAA520)' }} aria-hidden />
+                  <Crown className="size-3.5" style={{ color: 'var(--team-secondary-ink, #DAA520)' }} aria-hidden />
                   MVP da última partida
                 </span>
               </TableHead>
@@ -88,7 +82,7 @@ export function RankingPage() {
 
           <TableBody>
             {data.players.map((row) => (
-              <TableRow key={row.player.id} className="border-border/50 hover:bg-white/[0.03]">
+              <TableRow key={row.player.id} className="border-border/50 hover:bg-muted/60">
                 <TableCell className="max-w-0 px-0 py-2">
                   <div className="flex items-center gap-2">
                     <RankBadge rank={row.rank} />
@@ -105,7 +99,7 @@ export function RankingPage() {
                       {row.isLastMatchMvp ? (
                         <Crown
                           className="size-3 shrink-0"
-                          style={{ color: 'var(--team-secondary, #DAA520)' }}
+                          style={{ color: 'var(--team-secondary-ink, #DAA520)' }}
                           aria-label="MVP da última partida"
                         />
                       ) : null}
@@ -135,7 +129,7 @@ function RankBadge({ rank }: { rank: number }) {
     return (
       <Trophy
         className="size-4 shrink-0 sm:size-[18px]"
-        style={{ color: TROPHY_COLORS[rank] }}
+        style={{ color: `var(--medal-${rank})` }}
         aria-label={`${rank}º lugar`}
       />
     );
@@ -150,7 +144,7 @@ function RankBadge({ rank }: { rank: number }) {
 
 function PositionTag({ position }: { position: string }) {
   return (
-    <span className="shrink-0 rounded bg-white/[0.04] px-1 py-px text-[9px] font-medium uppercase tracking-wide text-muted-foreground">
+    <span className="shrink-0 rounded bg-muted px-1 py-px text-[9px] font-medium uppercase tracking-wide text-muted-foreground">
       {position}
     </span>
   );

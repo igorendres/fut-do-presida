@@ -3,10 +3,12 @@ import { useState } from 'react';
 import { MatchDetails } from '@/components/matches/MatchDetails';
 import { TeamCrest, TeamLabel } from '@/components/matches/TeamIdentity';
 import { VoteBanner } from '@/components/matches/VoteBanner';
+import { useTheme } from '@/components/theme/ThemeProvider';
 import { Badge } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { formatMatchDate, formatMatchTime } from '@/lib/format';
+import { readableTeamColor } from '@/lib/team-color';
 import { cn } from '@/lib/utils';
 import type { Group, MatchListItem, MatchStatus, Season, Team } from '@/types/api';
 
@@ -20,14 +22,17 @@ type MatchCardProps = {
 const STATUS_META: Record<MatchStatus, { label: string; className: string }> = {
   DRAFT: { label: 'Rascunho', className: 'border-border bg-secondary text-muted-foreground' },
   OPEN: { label: 'Aberta', className: 'border-primary/30 bg-primary/10 text-primary' },
-  FINISHED: { label: 'Votação aberta', className: 'border-amber-500/30 bg-amber-500/15 text-amber-400' },
-  CLOSED: { label: 'Encerrada', className: 'border-red-500/30 bg-red-500/15 text-red-400' },
+  FINISHED: { label: 'Votação aberta', className: 'border-warning/30 bg-warning/10 text-warning' },
+  CLOSED: { label: 'Encerrada', className: 'border-destructive/30 bg-destructive/10 text-destructive' },
 };
 
 export function MatchCard({ match, season, group, onEdit }: MatchCardProps) {
   const [open, setOpen] = useState(false);
+  const { theme } = useTheme();
   const statusMeta = STATUS_META[match.status];
   const hasScore = match.status === 'FINISHED' || match.status === 'CLOSED';
+  const primaryColor = readableTeamColor(group?.primaryTeamColor ?? '#FFFFFF', theme);
+  const secondaryColor = readableTeamColor(group?.secondaryTeamColor ?? '#DAA520', theme);
 
   return (
     <Card className="overflow-hidden bg-card/80">
@@ -57,7 +62,7 @@ export function MatchCard({ match, season, group, onEdit }: MatchCardProps) {
               <div className="flex items-center gap-2">
                 <span
                   className="text-4xl font-black leading-none tabular-nums"
-                  style={{ color: group?.primaryTeamColor ?? '#FFFFFF' }}
+                  style={{ color: primaryColor }}
                 >
                   {match.whiteScore ?? 0}
                 </span>
@@ -67,7 +72,7 @@ export function MatchCard({ match, season, group, onEdit }: MatchCardProps) {
                 </Badge>
                 <span
                   className="text-4xl font-black leading-none tabular-nums"
-                  style={{ color: group?.secondaryTeamColor ?? '#DAA520' }}
+                  style={{ color: secondaryColor }}
                 >
                   {match.blackScore ?? 0}
                 </span>
@@ -99,7 +104,7 @@ export function MatchCard({ match, season, group, onEdit }: MatchCardProps) {
       </div>
 
       <div className="flex items-center justify-center gap-1.5 border-t border-border/60 px-4 py-2">
-        <Crown className="size-3.5" style={{ color: group?.secondaryTeamColor ?? '#DAA520' }} />
+        <Crown className="size-3.5" style={{ color: secondaryColor }} />
         <span className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">MVP</span>
         <span className="text-xs font-bold">{match.mvpPlayer?.name ?? 'A definir'}</span>
       </div>

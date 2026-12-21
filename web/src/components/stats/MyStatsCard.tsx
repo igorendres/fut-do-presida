@@ -10,11 +10,13 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { getTeamVisual } from '@/components/matches/TeamIdentity';
+import { useTheme } from '@/components/theme/ThemeProvider';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import { getInitials } from '@/lib/format';
+import { readableTeamColor, teamBackgroundColor, teamBorderColor } from '@/lib/team-color';
 import { cn } from '@/lib/utils';
 import type { Group, IndividualTally, PlayerAchievement, PlayerStats, Team } from '@/types/api';
 
@@ -24,12 +26,12 @@ type MyStatsCardProps = {
 };
 
 const POSITION_STYLES: Record<string, string> = {
-  GOL: 'border-yellow-500/30 bg-yellow-500/10 text-yellow-400',
-  ZAG: 'border-sky-500/30 bg-sky-500/10 text-sky-400',
-  LAT: 'border-emerald-500/30 bg-emerald-500/10 text-emerald-400',
-  VOL: 'border-teal-500/30 bg-teal-500/10 text-teal-400',
-  MEI: 'border-violet-500/30 bg-violet-500/10 text-violet-300',
-  ATA: 'border-red-500/30 bg-red-500/10 text-red-400',
+  GOL: 'border-tint-yellow/30 bg-tint-yellow/10 text-tint-yellow',
+  ZAG: 'border-tint-sky/30 bg-tint-sky/10 text-tint-sky',
+  LAT: 'border-success/30 bg-success/10 text-success',
+  VOL: 'border-tint-teal/30 bg-tint-teal/10 text-tint-teal',
+  MEI: 'border-tint-violet/30 bg-tint-violet/10 text-tint-violet',
+  ATA: 'border-destructive/30 bg-destructive/10 text-destructive',
 };
 
 const ACHIEVEMENT_ICONS: Record<string, LucideIcon> = {
@@ -42,9 +44,9 @@ const ACHIEVEMENT_ICONS: Record<string, LucideIcon> = {
 };
 
 const RESULT_STYLES: Record<'V' | 'E' | 'D', string> = {
-  V: 'border-emerald-500/40 bg-emerald-500/15 text-emerald-400',
+  V: 'border-success/40 bg-success/15 text-success',
   E: 'border-primary/40 bg-primary/15 text-primary',
-  D: 'border-red-500/40 bg-red-500/15 text-red-400',
+  D: 'border-destructive/40 bg-destructive/15 text-destructive',
 };
 
 const TOTALS: Array<{ key: 'matches' | 'wins' | 'draws' | 'losses' | 'goals' | 'assists'; label: string }> = [
@@ -151,15 +153,20 @@ export function MyStatsCard({ stats, group }: MyStatsCardProps) {
 }
 
 function TeamSplit({ team, group, tally }: { team: Team; group: Group | null; tally: IndividualTally }) {
+  const { theme } = useTheme();
   const visual = getTeamVisual(group, team);
+  const teamColor = readableTeamColor(visual.color, theme);
 
   return (
     <div
       className="rounded-xl border px-2.5 py-2"
-      style={{ borderColor: `${visual.color}40`, backgroundColor: `${visual.color}0d` }}
+      style={{
+        borderColor: teamBorderColor(visual.color, theme),
+        backgroundColor: teamBackgroundColor(visual.color, theme),
+      }}
     >
-      <p className="flex items-center gap-1 text-[9px] font-bold uppercase tracking-wide" style={{ color: visual.color }}>
-        <span className="size-1.5 rounded-full" style={{ backgroundColor: visual.color }} />
+      <p className="flex items-center gap-1 text-[9px] font-bold uppercase tracking-wide" style={{ color: teamColor }}>
+        <span className="size-1.5 rounded-full" style={{ backgroundColor: teamColor }} />
         {visual.name}
       </p>
       <p className="mt-1 text-[10px] font-medium tabular-nums text-muted-foreground">

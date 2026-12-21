@@ -41,7 +41,7 @@ export function ManagementSheet({ open, onOpenChange }: ManagementSheetProps) {
 
         <div className="rounded-xl border border-border bg-secondary/30 p-3">
           <div className="flex items-center gap-2">
-            <span className="flex size-9 items-center justify-center rounded-lg bg-violet-500/10 text-violet-400">
+            <span className="flex size-9 items-center justify-center rounded-lg bg-tint-violet/10 text-tint-violet">
               <Briefcase className="size-4" />
             </span>
             <div className="min-w-0 flex-1">

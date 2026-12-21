@@ -65,7 +65,7 @@ function TallyList({ title, icon, tally, tiedIds }: {
             <li
               key={entry.player.id}
               className={`flex items-center justify-between gap-2 rounded-lg border px-2.5 py-1.5 text-[11px] ${
-                tied ? 'border-amber-500/50 bg-amber-500/10' : 'border-border bg-secondary/30'
+                tied ? 'border-warning/50 bg-warning/10' : 'border-border bg-secondary/30'
               }`}
             >
               <span className="flex min-w-0 items-center gap-1.5">
@@ -76,7 +76,7 @@ function TallyList({ title, icon, tally, tiedIds }: {
               </span>
               <span className="flex shrink-0 items-center gap-1.5">
                 {tied ? (
-                  <span className="flex items-center gap-0.5 rounded bg-amber-500/20 px-1.5 py-0.5 text-[9px] font-bold uppercase text-amber-300">
+                  <span className="flex items-center gap-0.5 rounded bg-warning/20 px-1.5 py-0.5 text-[9px] font-bold uppercase text-warning">
                     <AlertTriangle className="size-2.5" />
                     Empate
                   </span>
@@ -156,8 +156,8 @@ export function CloseMatchDialog({ matchId, open, onOpenChange, onClosed }: Clos
             <TallyList title="MVP" icon="mvp" tally={tally?.mvp ?? []} tiedIds={mvpTieIds} />
 
             {mvpTieIds.length > 0 ? (
-              <div className="space-y-1.5 rounded-lg border border-amber-500/40 bg-amber-500/10 p-2.5">
-                <Label className="text-amber-300">
+              <div className="space-y-1.5 rounded-lg border border-warning/40 bg-warning/10 p-2.5">
+                <Label className="text-warning">
                   Empate no MVP — escolha o vencedor (obrigatório)
                 </Label>
                 <Select value={mvpChoice || NONE} onValueChange={(value) => setMvpChoice(value === NONE ? '' : value)}>
@@ -179,8 +179,8 @@ export function CloseMatchDialog({ matchId, open, onOpenChange, onClosed }: Clos
             <TallyList title="MVP Inverso (pior da partida)" icon="anti" tally={tally?.anti ?? []} tiedIds={antiTieIds} />
 
             {antiTieIds.length > 0 ? (
-              <div className="space-y-1.5 rounded-lg border border-amber-500/40 bg-amber-500/10 p-2.5">
-                <Label className="text-amber-300">
+              <div className="space-y-1.5 rounded-lg border border-warning/40 bg-warning/10 p-2.5">
+                <Label className="text-warning">
                   Empate no MVP Inverso — escolha o vencedor (obrigatório)
                 </Label>
                 <Select

@@ -1,7 +1,9 @@
 import { ArrowLeftRight, Plus, X } from 'lucide-react';
 import { useState } from 'react';
+import { useTheme } from '@/components/theme/ThemeProvider';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { readableTeamColor } from '@/lib/team-color';
 import type { PlayerPosition, PlayerSummary, Team } from '@/types/api';
 
 export type BoardEntry = {
@@ -24,6 +26,8 @@ type TeamBoardProps = {
 // Coluna de um time na edição: adiciona, move e remove escalação.
 export function TeamBoard({ teamName, teamColor, entries, available, onAdd, onMove, onRemove }: TeamBoardProps) {
   const [selected, setSelected] = useState('');
+  const { theme } = useTheme();
+  const teamInk = readableTeamColor(teamColor, theme);
 
   function handleAdd() {
     if (!selected) {
@@ -36,7 +40,7 @@ export function TeamBoard({ teamName, teamColor, entries, available, onAdd, onMo
   return (
     <div className="min-w-0 rounded-xl border border-border bg-card/60 p-2">
       <div className="mb-1.5 flex items-center justify-between">
-        <span className="text-[10px] font-bold uppercase tracking-wide" style={{ color: teamColor }}>
+        <span className="text-[10px] font-bold uppercase tracking-wide" style={{ color: teamInk }}>
           {teamName}
         </span>
         <span className="text-[9px] uppercase text-muted-foreground">{entries.length} jogadores</span>

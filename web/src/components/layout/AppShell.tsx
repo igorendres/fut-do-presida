@@ -1,8 +1,10 @@
 import { Suspense, useEffect, useRef } from 'react';
 import { Outlet, useLocation, useNavigationType } from 'react-router-dom';
 import { RouteFallback } from '@/components/shared/RouteFallback';
+import { useTheme } from '@/components/theme/ThemeProvider';
 import { useAsyncData } from '@/hooks/use-async-data';
 import { getActiveGroup } from '@/lib/api';
+import { readableTeamColor } from '@/lib/team-color';
 import { BottomNav } from './BottomNav';
 import { TopHeader } from './TopHeader';
 
@@ -10,6 +12,7 @@ export function AppShell() {
   const { data: group } = useAsyncData(() => getActiveGroup(), []);
   const { key: locationKey } = useLocation();
   const navigationType = useNavigationType();
+  const { theme } = useTheme();
   const mainRef = useRef<HTMLElement>(null);
   const isFirstRender = useRef(true);
   const scrollPositionsRef = useRef(new Map<string, number>());
@@ -17,8 +20,13 @@ export function AppShell() {
 
   useEffect(() => {
     const root = document.documentElement;
-    root.style.setProperty('--team-primary', group?.primaryTeamColor ?? '#FFFFFF');
-    root.style.setProperty('--team-secondary', group?.secondaryTeamColor ?? '#DAA520');
+    const primaryColor = group?.primaryTeamColor ?? '#FFFFFF';
+    const secondaryColor = group?.secondaryTeamColor ?? '#DAA520';
+    root.style.setProperty('--team-primary', primaryColor);
+    root.style.setProperty('--team-secondary', secondaryColor);
+    // Variação legível por tema (ex.: time Branco vira tinta escura no claro).
+    root.style.setProperty('--team-primary-ink', readableTeamColor(primaryColor, theme));
+    root.style.setProperty('--team-secondary-ink', readableTeamColor(secondaryColor, theme));
     root.style.setProperty('--team-primary-name', group?.primaryTeamName ?? 'Branco');
     root.style.setProperty('--team-secondary-name', group?.secondaryTeamName ?? 'Preto');
     root.style.setProperty('--team-primary-logo', group?.primaryTeamLogoUrl ? `url("${group.primaryTeamLogoUrl}")` : 'none');
@@ -26,7 +34,7 @@ export function AppShell() {
       '--team-secondary-logo',
       group?.secondaryTeamLogoUrl ? `url("${group.secondaryTeamLogoUrl}")` : 'none',
     );
-  }, [group]);
+  }, [group, theme]);
 
   // Troca de rota: restaura posição em "voltar", volta ao topo em navegação nova e move o foco para o conteúdo.
   useEffect(() => {

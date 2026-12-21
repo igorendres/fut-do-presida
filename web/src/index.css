@@ -3,7 +3,62 @@
 @tailwind utilities;
 
 @layer base {
+  /* Tema claro: aplicado quando <html> não tem a classe .dark. */
   :root {
+    color-scheme: light;
+
+    --background: 210 20% 97%;
+    --foreground: 215 30% 10%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 215 30% 10%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 215 30% 10%;
+
+    --primary: 38 92% 32%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 215 16% 92%;
+    --secondary-foreground: 215 30% 14%;
+
+    --muted: 215 16% 93%;
+    --muted-foreground: 215 9% 44%;
+
+    --accent: 215 16% 91%;
+    --accent-foreground: 215 30% 14%;
+
+    --destructive: 0 72% 42%;
+    --destructive-foreground: 0 0% 100%;
+
+    --success: 152 72% 30%;
+    --warning: 28 78% 33%;
+
+    --tint-sky: 198 83% 34%;
+    --tint-violet: 258 72% 42%;
+    --tint-teal: 174 72% 28%;
+    --tint-yellow: 41 80% 32%;
+    --tint-orange: 24 92% 42%;
+    --tint-cyan: 189 82% 32%;
+    --tint-slate: 215 28% 40%;
+    --tint-zinc: 240 6% 36%;
+
+    --medal-1: 40 85% 38%;
+    --medal-2: 215 18% 42%;
+    --medal-3: 24 72% 40%;
+
+    --border: 215 16% 88%;
+    --input: 215 16% 84%;
+    --ring: 38 92% 32%;
+    --overlay: 215 30% 10%;
+
+    --radius: 0.75rem;
+  }
+
+  /* Tema escuro: padrão do produto (fundo #0B0E11, cards #11161D). */
+  .dark {
+    color-scheme: dark;
+
     --background: 210 22% 5%;
     --foreground: 210 20% 96%;
 
@@ -28,9 +83,26 @@
     --destructive: 0 72% 51%;
     --destructive-foreground: 0 0% 98%;
 
+    --success: 152 76% 42%;
+    --warning: 38 92% 50%;
+
+    --tint-sky: 199 89% 58%;
+    --tint-violet: 258 90% 76%;
+    --tint-teal: 172 66% 45%;
+    --tint-yellow: 45 93% 55%;
+    --tint-orange: 25 95% 58%;
+    --tint-cyan: 185 80% 50%;
+    --tint-slate: 214 32% 70%;
+    --tint-zinc: 240 6% 78%;
+
+    --medal-1: 45 93% 55%;
+    --medal-2: 214 25% 75%;
+    --medal-3: 25 80% 55%;
+
     --border: 216 24% 15%;
     --input: 216 24% 15%;
     --ring: 45 100% 48%;
+    --overlay: 210 22% 5%;
 
     --radius: 0.75rem;
   }
@@ -40,7 +112,6 @@
   }
 
   html {
-    color-scheme: dark;
     -webkit-tap-highlight-color: transparent;
   }
 
@@ -63,6 +134,20 @@
   input[type='number'] {
     -moz-appearance: textfield;
     appearance: textfield;
+  }
+}
+
+/* Transição suave só durante a troca manual de tema (adicionada pelo ThemeProvider). */
+@media (prefers-reduced-motion: no-preference) {
+  html.theme-switching,
+  html.theme-switching *:not(.animate-in) {
+    transition:
+      background-color 300ms ease,
+      border-color 300ms ease,
+      color 300ms ease,
+      fill 300ms ease,
+      stroke 300ms ease,
+      box-shadow 300ms ease !important;
   }
 }
 

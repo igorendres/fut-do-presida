@@ -23,11 +23,11 @@ import { cn } from '@/lib/utils';
 import type { BadgeDefinition, BadgeTierName } from '@/types/api';
 
 const TIERS: Array<{ value: BadgeTierName; label: string; className: string }> = [
-  { value: 'GRAY', label: 'Cinza', className: 'border-slate-400/30 bg-slate-400/10 text-slate-300' },
-  { value: 'BRONZE', label: 'Bronze', className: 'border-orange-500/30 bg-orange-500/10 text-orange-300' },
-  { value: 'SILVER', label: 'Prata', className: 'border-zinc-300/30 bg-zinc-300/10 text-zinc-200' },
+  { value: 'GRAY', label: 'Cinza', className: 'border-tint-slate/40 bg-tint-slate/10 text-tint-slate' },
+  { value: 'BRONZE', label: 'Bronze', className: 'border-tint-orange/40 bg-tint-orange/10 text-tint-orange' },
+  { value: 'SILVER', label: 'Prata', className: 'border-tint-zinc/40 bg-tint-zinc/10 text-tint-zinc' },
   { value: 'GOLD', label: 'Ouro', className: 'border-primary/30 bg-primary/10 text-primary' },
-  { value: 'PLATINUM', label: 'Platina', className: 'border-cyan-400/30 bg-cyan-400/10 text-cyan-300' },
+  { value: 'PLATINUM', label: 'Platina', className: 'border-tint-cyan/40 bg-tint-cyan/10 text-tint-cyan' },
 ];
 
 type TierDraft = { tier: BadgeTierName; thresholdValue: number };

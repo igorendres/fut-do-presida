@@ -6,6 +6,7 @@ import { ErrorState } from '@/components/shared/DataState';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { CloseMatchDialog } from '@/components/matches/CloseMatchDialog';
 import { TeamBoard, type BoardEntry } from '@/components/matches/TeamBoard';
+import { useTheme } from '@/components/theme/ThemeProvider';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -33,6 +34,7 @@ import {
 } from '@/lib/api';
 import { notifyDataChanged } from '@/lib/data-events';
 import { isoToInputDate, isoToInputTime, todayInputValue } from '@/lib/format';
+import { readableTeamColor } from '@/lib/team-color';
 import type { MatchDetail, MatchStatus } from '@/types/api';
 
 type BusyState = 'status' | 'info' | 'teams' | 'balance' | 'score' | 'delete' | null;
@@ -60,6 +62,7 @@ export function PartidaEditarPage() {
   const { id = '' } = useParams();
   const navigate = useNavigate();
   const { player: authPlayer, meLoading } = useAuth();
+  const { theme } = useTheme();
   const matchQuery = useAsyncData(() => getMatch(id), [id]);
   const groupQuery = useAsyncData(() => getActiveGroup(), []);
 
@@ -206,6 +209,8 @@ export function PartidaEditarPage() {
   const primaryColor = group?.primaryTeamColor ?? '#FFFFFF';
   const secondaryName = group?.secondaryTeamName ?? 'Preto';
   const secondaryColor = group?.secondaryTeamColor ?? '#DAA520';
+  const primaryInk = readableTeamColor(primaryColor, theme);
+  const secondaryInk = readableTeamColor(secondaryColor, theme);
   const players = group?.players ?? [];
   const lineupIds = new Set(lineup.map((entry) => entry.playerId));
   // Escalar também confirma presença — quem entra no quadro já sai confirmado.
@@ -378,13 +383,13 @@ export function PartidaEditarPage() {
             </div>
 
             {match.status === 'OPEN' && match.presence.length < 2 ? (
-              <p className="mb-2 text-[10px] text-amber-400">
+              <p className="mb-2 text-[10px] text-warning">
                 Sorteio exige pelo menos 2 confirmações de presença.
               </p>
             ) : null}
 
             {match.presence.length === 0 && lineup.length === 0 ? (
-              <p className="mb-2 text-[10px] text-amber-400">
+              <p className="mb-2 text-[10px] text-warning">
                 Nenhum confirmado: ao escalar, o jogador já sai confirmado.
               </p>
             ) : null}
@@ -430,7 +435,7 @@ export function PartidaEditarPage() {
           </p>
           <div className="grid grid-cols-[1fr_auto_1fr] items-end gap-2">
             <div className="space-y-1.5">
-              <Label htmlFor="edit-white" style={{ color: primaryColor }}>
+              <Label htmlFor="edit-white" style={{ color: primaryInk }}>
                 {primaryName}
               </Label>
               <Input
@@ -444,7 +449,7 @@ export function PartidaEditarPage() {
             </div>
             <span className="pb-3 text-xs font-bold text-muted-foreground">x</span>
             <div className="space-y-1.5">
-              <Label htmlFor="edit-black" style={{ color: secondaryColor }}>
+              <Label htmlFor="edit-black" style={{ color: secondaryInk }}>
                 {secondaryName}
               </Label>
               <Input

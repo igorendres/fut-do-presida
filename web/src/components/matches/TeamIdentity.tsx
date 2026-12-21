@@ -1,4 +1,6 @@
 import { Shield } from 'lucide-react';
+import { useTheme } from '@/components/theme/ThemeProvider';
+import { readableTeamColor, teamBackgroundColor, teamBorderColor } from '@/lib/team-color';
 import { cn } from '@/lib/utils';
 import type { Group, Team } from '@/types/api';
 
@@ -40,15 +42,17 @@ type TeamCrestProps = {
 };
 
 export function TeamCrest({ group, team, className }: TeamCrestProps) {
+  const { theme } = useTheme();
   const visual = getTeamVisual(group, team);
 
   return (
     <span
-      className={cn(
-        'flex items-center justify-center overflow-hidden rounded-full border bg-card',
-        className,
-      )}
-      style={{ borderColor: `${visual.color}66`, backgroundColor: `${visual.color}1a` }}
+      className={cn('flex items-center justify-center overflow-hidden rounded-full border', className)}
+      style={{
+        borderColor: teamBorderColor(visual.color, theme),
+        backgroundColor: teamBackgroundColor(visual.color, theme),
+        color: readableTeamColor(visual.color, theme),
+      }}
     >
       {visual.logoUrl ? (
         <img
@@ -59,7 +63,7 @@ export function TeamCrest({ group, team, className }: TeamCrestProps) {
           className="size-full object-cover"
         />
       ) : (
-        <Shield className="size-1/2" style={{ color: visual.color }} aria-hidden />
+        <Shield className="size-1/2" aria-hidden />
       )}
     </span>
   );
@@ -72,12 +76,13 @@ type TeamLabelProps = {
 };
 
 export function TeamLabel({ group, team, className }: TeamLabelProps) {
+  const { theme } = useTheme();
   const visual = getTeamVisual(group, team);
 
   return (
     <span
       className={cn('text-[10px] font-bold uppercase tracking-wide', className)}
-      style={{ color: visual.color }}
+      style={{ color: readableTeamColor(visual.color, theme) }}
     >
       {visual.name}
     </span>

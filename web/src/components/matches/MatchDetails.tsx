@@ -4,6 +4,7 @@ import { useAuth } from '@/auth/AuthProvider';
 import { ErrorState } from '@/components/shared/DataState';
 import { TeamCrest, TeamLabel, getTeamVisual } from '@/components/matches/TeamIdentity';
 import { VoteProgress } from '@/components/matches/VoteProgress';
+import { useTheme } from '@/components/theme/ThemeProvider';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
@@ -13,6 +14,7 @@ import { useAsyncData } from '@/hooks/use-async-data';
 import { getMatch, setMatchPresence } from '@/lib/api';
 import { notifyDataChanged } from '@/lib/data-events';
 import { getInitials } from '@/lib/format';
+import { readableTeamColor } from '@/lib/team-color';
 import { cn } from '@/lib/utils';
 import type { Group, MatchDetail, MatchPlayerEntry, MatchTeam, PlayerSummary } from '@/types/api';
 
@@ -133,7 +135,7 @@ function PresencePanel({ match, onUpdated }: PresencePanelProps) {
                 entry.id === player?.id && 'border-primary/50 text-primary',
               )}
             >
-              <CheckCircle2 className="size-3 text-emerald-400" />
+              <CheckCircle2 className="size-3 text-success" />
               {entry.name}
             </li>
           ))}
@@ -151,6 +153,7 @@ type TeamLineupProps = {
 };
 
 function TeamLineup({ team, group, mvpPlayerId, antiMvpPlayerId }: TeamLineupProps) {
+  const { theme } = useTheme();
   const players = [...team.players].sort(
     (left, right) =>
       Number(right.isGoalkeeper) - Number(left.isGoalkeeper) ||
@@ -166,7 +169,7 @@ function TeamLineup({ team, group, mvpPlayerId, antiMvpPlayerId }: TeamLineupPro
           <TeamCrest group={group} team={team.team} className="size-5" />
           <TeamLabel group={group} team={team.team} className="truncate" />
         </div>
-        <span className="text-lg font-black tabular-nums" style={{ color: visual.color }}>
+        <span className="text-lg font-black tabular-nums" style={{ color: readableTeamColor(visual.color, theme) }}>
           {team.score ?? '-'}
         </span>
       </div>
@@ -181,7 +184,7 @@ function TeamLineup({ team, group, mvpPlayerId, antiMvpPlayerId }: TeamLineupPro
               entry={entry}
               isMvp={entry.player.id === mvpPlayerId}
               isAntiMvp={entry.player.id === antiMvpPlayerId}
-              crownColor={group?.secondaryTeamColor ?? '#DAA520'}
+              crownColor={readableTeamColor(group?.secondaryTeamColor ?? '#DAA520', theme)}
             />
           ))}
         </ul>
@@ -216,7 +219,7 @@ function LineupRow({ entry, isMvp, isAntiMvp, crownColor }: LineupRowProps) {
           </span>
           <span className="truncate text-[8px] font-medium uppercase tracking-wide text-muted-foreground">
             {entry.player.position}
-            {entry.isGoalkeeper ? <span className="text-sky-300"> · GK</span> : null}
+            {entry.isGoalkeeper ? <span className="text-tint-sky"> · GK</span> : null}
           </span>
         </div>
       </div>

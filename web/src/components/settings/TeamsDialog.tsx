@@ -2,6 +2,7 @@ import { Camera, Check, Loader2, Shield, Trash2 } from 'lucide-react';
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import { z } from 'zod';
 import { EmptyState } from '@/components/shared/DataState';
+import { useTheme } from '@/components/theme/ThemeProvider';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -18,6 +19,7 @@ import { useAction } from '@/hooks/use-action';
 import { updateGroupTeams } from '@/lib/api';
 import { notifyDataChanged } from '@/lib/data-events';
 import { readImageAsDataUrl } from '@/lib/image';
+import { readableTeamColor, teamBackgroundColor, teamBorderColor } from '@/lib/team-color';
 import { cn } from '@/lib/utils';
 import type { Group } from '@/types/api';
 
@@ -203,10 +205,15 @@ type TeamEditorProps = {
 };
 
 function TeamEditor({ title, draft, onChange, fileInputRef, processing, onPickLogo }: TeamEditorProps) {
+  const { theme } = useTheme();
+
   return (
     <section className="space-y-3 rounded-xl border border-border bg-secondary/20 p-3">
       <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-wide">
-        <span className="size-2.5 rounded-full" style={{ backgroundColor: draft.color }} />
+        <span
+          className="size-2.5 shrink-0 rounded-full border border-border"
+          style={{ backgroundColor: draft.color }}
+        />
         {title}
       </p>
 
@@ -245,13 +252,17 @@ function TeamEditor({ title, draft, onChange, fileInputRef, processing, onPickLo
 
       <div className="flex items-center gap-3">
         <span
-          className="flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-xl border bg-card"
-          style={{ borderColor: `${draft.color}66`, backgroundColor: `${draft.color}14` }}
+          className="flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-xl border"
+          style={{
+            borderColor: teamBorderColor(draft.color, theme),
+            backgroundColor: teamBackgroundColor(draft.color, theme),
+            color: readableTeamColor(draft.color, theme),
+          }}
         >
           {draft.logoUrl ? (
             <img src={draft.logoUrl} alt={`Escudo do ${title}`} className="size-full object-cover" />
           ) : (
-            <Shield className="size-7" style={{ color: draft.color }} />
+            <Shield className="size-7" />
           )}
         </span>
 

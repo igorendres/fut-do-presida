@@ -17,17 +17,17 @@ export function PendingStatsBanner() {
   }
 
   return (
-    <div className="space-y-2 rounded-xl border border-amber-500/30 bg-amber-500/10 p-3">
+    <div className="space-y-2 rounded-xl border border-warning/30 bg-warning/10 p-3">
       <div className="flex items-center gap-2">
-        <Send className="size-4 shrink-0 text-amber-400" />
-        <p className="text-[11px] font-bold uppercase tracking-wide text-amber-300">
+        <Send className="size-4 shrink-0 text-warning" />
+        <p className="text-[11px] font-bold uppercase tracking-wide text-warning">
           {data.matches.length === 1
             ? 'Partida aguardando seus stats'
             : `${data.matches.length} partidas aguardando seus stats`}
         </p>
       </div>
 
-      <p className="text-[11px] leading-tight text-amber-200/80">
+      <p className="text-[11px] leading-tight text-warning/90">
         Envie voto de MVP, MVP inverso (pior da partida), gols e assistências.
       </p>
 
@@ -35,7 +35,7 @@ export function PendingStatsBanner() {
         {data.matches.map((match) => (
           <li
             key={match.id}
-            className="flex items-center justify-between gap-2 rounded-lg border border-amber-500/25 bg-background/50 px-2.5 py-1.5"
+            className="flex items-center justify-between gap-2 rounded-lg border border-warning/25 bg-background/50 px-2.5 py-1.5"
           >
             <span className="min-w-0 truncate text-[11px] font-medium text-foreground">
               {formatMatchDate(match.date)} · {formatMatchTime(match.date)} — {match.location}
