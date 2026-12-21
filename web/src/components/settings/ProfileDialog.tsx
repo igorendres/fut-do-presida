@@ -1,9 +1,10 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Camera, Check, Loader2, Trash2, UserRound } from 'lucide-react';
+import { Camera, Loader2, Trash2, UserRound } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { EmptyState } from '@/components/shared/DataState';
+import { DetailSkeleton } from '@/components/shared/Skeletons';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import {
@@ -17,7 +18,7 @@ import {
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Skeleton } from '@/components/ui/skeleton';
+import { useAction } from '@/hooks/use-action';
 import { updatePlayerProfile, uploadPlayerAvatar } from '@/lib/api';
 import { notifyDataChanged } from '@/lib/data-events';
 import { getInitials } from '@/lib/format';
@@ -49,12 +50,12 @@ type ProfileDialogProps = {
 };
 
 export function ProfileDialog({ open, onOpenChange, player, loading = false }: ProfileDialogProps) {
+  const { run, pending } = useAction();
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
   const [pendingFile, setPendingFile] = useState<File | null>(null);
   const [photoRemoved, setPhotoRemoved] = useState(false);
   const [processing, setProcessing] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [saved, setSaved] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const form = useForm<ProfileValues>({
@@ -80,7 +81,6 @@ export function ProfileDialog({ open, onOpenChange, player, loading = false }: P
     setPendingFile(null);
     setPhotoRemoved(false);
     setError(null);
-    setSaved(false);
   }, [open, player, form]);
 
   async function handleFile(file: File | undefined) {
@@ -113,25 +113,27 @@ export function ProfileDialog({ open, onOpenChange, player, loading = false }: P
 
     setError(null);
 
-    try {
-      if (pendingFile) {
-        // Validação back + upload para o Supabase Storage acontecem na API.
-        await uploadPlayerAvatar(player.id, pendingFile);
-      }
+    const result = await run(
+      async () => {
+        if (pendingFile) {
+          // Validação back + upload para o Supabase Storage acontecem na API.
+          await uploadPlayerAvatar(player.id, pendingFile);
+        }
+        return updatePlayerProfile(player.id, {
+          name: values.name,
+          nickname: values.nickname.trim() || null,
+          avatarUrl: pendingFile ? undefined : photoRemoved ? null : undefined,
+          position: values.position,
+        });
+      },
+      { successMessage: 'Perfil atualizado.' },
+    );
 
-      await updatePlayerProfile(player.id, {
-        name: values.name,
-        nickname: values.nickname.trim() || null,
-        avatarUrl: pendingFile ? undefined : photoRemoved ? null : undefined,
-        position: values.position,
-      });
+    if (result.ok) {
       setPendingFile(null);
       setPhotoRemoved(false);
-      setSaved(true);
       notifyDataChanged();
       onOpenChange(false);
-    } catch (submitError) {
-      setError(submitError instanceof Error ? submitError.message : 'Não foi possível salvar o perfil');
     }
   }
 
@@ -143,17 +145,7 @@ export function ProfileDialog({ open, onOpenChange, player, loading = false }: P
           <DialogDescription>Atualize sua foto, nome, apelido e posição.</DialogDescription>
         </DialogHeader>
 
-        {loading && !player ? (
-          <div className="space-y-4 py-4">
-            <div className="flex items-center gap-3">
-              <Skeleton className="size-16 rounded-full" />
-              <Skeleton className="h-9 w-28" />
-            </div>
-            <Skeleton className="h-10 w-full" />
-            <Skeleton className="h-10 w-full" />
-            <Skeleton className="h-10 w-full" />
-          </div>
-        ) : !player ? (
+        {loading && !player ? <DetailSkeleton label="Carregando perfil..." rows={4} className="min-h-56" /> : !player ? (
           <EmptyState
             title="Jogador não encontrado"
             description="Não foi possível identificar o jogador ativo."
@@ -274,18 +266,13 @@ export function ProfileDialog({ open, onOpenChange, player, loading = false }: P
               </section>
 
               {error ? <p className="text-xs font-medium text-destructive">{error}</p> : null}
-              {saved ? (
-                <p className="flex items-center gap-1 text-xs font-medium text-emerald-400">
-                  <Check className="size-3.5" /> Perfil salvo.
-                </p>
-              ) : null}
 
               <DialogFooter>
                 <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>
                   Cancelar
                 </Button>
-                <Button type="submit" disabled={form.formState.isSubmitting || processing}>
-                  {form.formState.isSubmitting ? <Loader2 className="size-4 animate-spin" /> : null}
+                <Button type="submit" disabled={pending || form.formState.isSubmitting || processing}>
+                  {pending ? <Loader2 className="size-4 animate-spin" /> : null}
                   Salvar
                 </Button>
               </DialogFooter>

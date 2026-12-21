@@ -2,6 +2,7 @@ import { Camera, Check, Loader2, Shield, Trash2 } from 'lucide-react';
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import { z } from 'zod';
 import { EmptyState } from '@/components/shared/DataState';
+import { DetailSkeleton } from '@/components/shared/Skeletons';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -13,7 +14,7 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Skeleton } from '@/components/ui/skeleton';
+import { useAction } from '@/hooks/use-action';
 import { updateGroupTeams } from '@/lib/api';
 import { notifyDataChanged } from '@/lib/data-events';
 import { readImageAsDataUrl } from '@/lib/image';
@@ -43,10 +44,10 @@ type TeamsDialogProps = {
 };
 
 export function TeamsDialog({ open, onOpenChange, group, loading = false }: TeamsDialogProps) {
+  const { run, pending } = useAction();
   const [primary, setPrimary] = useState<TeamDraft>({ name: 'Branco', color: '#FFFFFF', logoUrl: null });
   const [secondary, setSecondary] = useState<TeamDraft>({ name: 'Preto', color: '#DAA520', logoUrl: null });
   const [processingTeam, setProcessingTeam] = useState<'PRIMARY' | 'SECONDARY' | null>(null);
-  const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const primaryFileRef = useRef<HTMLInputElement>(null);
   const secondaryFileRef = useRef<HTMLInputElement>(null);
@@ -111,24 +112,24 @@ export function TeamsDialog({ open, onOpenChange, group, loading = false }: Team
       return;
     }
 
-    setPending(true);
     setError(null);
 
-    try {
-      await updateGroupTeams(group.id, {
-        primaryTeamName: primary.name.trim(),
-        primaryTeamColor: primary.color,
-        primaryTeamLogoUrl: primary.logoUrl,
-        secondaryTeamName: secondary.name.trim(),
-        secondaryTeamColor: secondary.color,
-        secondaryTeamLogoUrl: secondary.logoUrl,
-      });
+    const result = await run(
+      () =>
+        updateGroupTeams(group.id, {
+          primaryTeamName: primary.name.trim(),
+          primaryTeamColor: primary.color,
+          primaryTeamLogoUrl: primary.logoUrl,
+          secondaryTeamName: secondary.name.trim(),
+          secondaryTeamColor: secondary.color,
+          secondaryTeamLogoUrl: secondary.logoUrl,
+        }),
+      { successMessage: 'Configurações de times salvas.' },
+    );
+
+    if (result.ok) {
       notifyDataChanged();
       onOpenChange(false);
-    } catch (saveError) {
-      setError(saveError instanceof Error ? saveError.message : 'Não foi possível salvar os times');
-    } finally {
-      setPending(false);
     }
   }
 
@@ -142,12 +143,7 @@ export function TeamsDialog({ open, onOpenChange, group, loading = false }: Team
           </DialogDescription>
         </DialogHeader>
 
-        {loading && !group ? (
-          <div className="space-y-3 py-2">
-            <Skeleton className="h-40 w-full rounded-xl" />
-            <Skeleton className="h-40 w-full rounded-xl" />
-          </div>
-        ) : !group ? (
+        {loading && !group ? <DetailSkeleton label="Carregando times..." rows={3} className="min-h-56" /> : !group ? (
           <EmptyState
             title="Grupo não encontrado"
             description="Ative um grupo para personalizar os times."
@@ -180,7 +176,7 @@ export function TeamsDialog({ open, onOpenChange, group, loading = false }: Team
               <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>
                 Cancelar
               </Button>
-              <Button type="button" onClick={handleSave} disabled={pending || processingTeam !== null}>
+              <Button type="button" onClick={() => void handleSave()} disabled={pending || processingTeam !== null}>
                 {pending ? <Loader2 className="size-4 animate-spin" /> : <Check className="size-4" />}
                 Salvar
               </Button>

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { DATA_CHANGED_EVENT } from '@/lib/data-events';
 
 type AsyncState<T> = {
@@ -15,6 +15,10 @@ export function useAsyncData<T>(
   const { enabled = true } = options;
   const [state, setState] = useState<AsyncState<T>>({ data: null, error: null, loading: enabled });
   const [reloadKey, setReloadKey] = useState(0);
+
+  // Sempre usa o loader mais recente (evita closure obsoleta fora dos deps).
+  const loaderRef = useRef(loader);
+  loaderRef.current = loader;
 
   const reload = useCallback(() => {
     setReloadKey((key) => key + 1);
@@ -33,9 +37,10 @@ export function useAsyncData<T>(
     }
 
     let active = true;
-    setState((current) => ({ data: current.data, error: null, loading: true }));
+    // Stale-while-revalidate: mantém os dados antigos visíveis durante o reload.
+    setState((current) => ({ ...current, error: null, loading: true }));
 
-    loader()
+    loaderRef.current()
       .then((data) => {
         if (active) {
           setState({ data, error: null, loading: false });
@@ -46,7 +51,7 @@ export function useAsyncData<T>(
           return;
         }
         const message = error instanceof Error ? error.message : 'Falha ao carregar dados';
-        setState({ data: null, error: message, loading: false });
+        setState((current) => ({ data: current.data, error: message, loading: false }));
       });
 
     return () => {

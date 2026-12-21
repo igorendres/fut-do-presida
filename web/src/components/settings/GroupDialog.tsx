@@ -1,11 +1,11 @@
 import { Check, RefreshCw, Shield } from 'lucide-react';
-import { useState } from 'react';
 import { EmptyState, ErrorState } from '@/components/shared/DataState';
+import { DetailSkeleton } from '@/components/shared/Skeletons';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { Skeleton } from '@/components/ui/skeleton';
+import { useAction } from '@/hooks/use-action';
 import { useAsyncData } from '@/hooks/use-async-data';
 import { activateGroup, getGroups } from '@/lib/api';
 import { notifyDataChanged } from '@/lib/data-events';
@@ -18,21 +18,14 @@ type GroupDialogProps = {
 
 export function GroupDialog({ open, onOpenChange }: GroupDialogProps) {
   const groups = useAsyncData(() => getGroups(), [], { enabled: open });
-  const [pendingId, setPendingId] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const { run, pending } = useAction();
 
   async function handleActivate(id: string) {
-    setPendingId(id);
-    setError(null);
+    const result = await run(() => activateGroup(id), { successMessage: 'Grupo ativado.' });
 
-    try {
-      await activateGroup(id);
+    if (result.ok) {
       groups.reload();
       notifyDataChanged();
-    } catch (activateError) {
-      setError(activateError instanceof Error ? activateError.message : 'Não foi possível trocar o grupo');
-    } finally {
-      setPendingId(null);
     }
   }
 
@@ -46,11 +39,7 @@ export function GroupDialog({ open, onOpenChange }: GroupDialogProps) {
 
         <div className="space-y-2">
           {groups.loading && !groups.data ? (
-            <div className="space-y-2">
-              {Array.from({ length: 3 }).map((_, index) => (
-                <Skeleton key={index} className="h-16 w-full rounded-xl" />
-              ))}
-            </div>
+            <DetailSkeleton label="Carregando grupos..." rows={2} className="min-h-40" />
           ) : null}
 
           {groups.error ? <ErrorState message={groups.error} onRetry={groups.reload} /> : null}
@@ -80,11 +69,11 @@ export function GroupDialog({ open, onOpenChange }: GroupDialogProps) {
                   size="sm"
                   variant="outline"
                   className="gap-1"
-                  disabled={pendingId !== null}
-                  onClick={() => handleActivate(group.id)}
+                  disabled={pending}
+                  onClick={() => void handleActivate(group.id)}
                 >
                   <RefreshCw className="size-3" />
-                  {pendingId === group.id ? 'Trocando...' : 'Ativar'}
+                  {pending ? 'Trocando...' : 'Ativar'}
                 </Button>
               )}
             </div>
@@ -97,8 +86,6 @@ export function GroupDialog({ open, onOpenChange }: GroupDialogProps) {
               icon={Shield}
             />
           ) : null}
-
-          {error ? <p className="text-xs text-destructive">{error}</p> : null}
         </div>
       </DialogContent>
     </Dialog>

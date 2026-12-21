@@ -1,6 +1,7 @@
 import { Check, ChevronDown, ChevronUp, GripVertical, Loader2, Medal } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { EmptyState } from '@/components/shared/DataState';
+import { DetailSkeleton } from '@/components/shared/Skeletons';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -13,8 +14,8 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Skeleton } from '@/components/ui/skeleton';
 import { Switch } from '@/components/ui/switch';
+import { useAction } from '@/hooks/use-action';
 import { useAsyncData } from '@/hooks/use-async-data';
 import { getGroupBadges, updateGroupBadges } from '@/lib/api';
 import { notifyDataChanged } from '@/lib/data-events';
@@ -47,8 +48,8 @@ export function BadgesDialog({ open, onOpenChange, groupId, adminId }: BadgesDia
   );
   const [badges, setBadges] = useState<BadgeDraft[]>([]);
   const [draggedId, setDraggedId] = useState<string | null>(null);
-  const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const { run, pending } = useAction();
 
   useEffect(() => {
     if (!open || !data) {
@@ -114,24 +115,24 @@ export function BadgesDialog({ open, onOpenChange, groupId, adminId }: BadgesDia
       return;
     }
 
-    setPending(true);
     setError(null);
 
-    try {
-      await updateGroupBadges(groupId, adminId, {
-        badges: badges.map((badge, index) => ({
-          id: badge.id,
-          isActive: badge.isActive,
-          sortOrder: index,
-          tiers: badge.tiers,
-        })),
-      });
+    const result = await run(
+      () =>
+        updateGroupBadges(groupId, adminId, {
+          badges: badges.map((badge, index) => ({
+            id: badge.id,
+            isActive: badge.isActive,
+            sortOrder: index,
+            tiers: badge.tiers,
+          })),
+        }),
+      { successMessage: 'Configurações de badges salvas.' },
+    );
+
+    if (result.ok) {
       notifyDataChanged();
       onOpenChange(false);
-    } catch (saveError) {
-      setError(saveError instanceof Error ? saveError.message : 'Não foi possível salvar as badges');
-    } finally {
-      setPending(false);
     }
   }
 
@@ -155,11 +156,7 @@ export function BadgesDialog({ open, onOpenChange, groupId, adminId }: BadgesDia
         ) : null}
 
         {loading && !data && adminId ? (
-          <div className="space-y-3">
-            {Array.from({ length: 3 }).map((_, index) => (
-              <Skeleton key={index} className="h-36 w-full rounded-xl" />
-            ))}
-          </div>
+          <DetailSkeleton label="Carregando badges..." rows={4} className="min-h-56" />
         ) : null}
 
         {loadError ? (
@@ -204,7 +201,7 @@ export function BadgesDialog({ open, onOpenChange, groupId, adminId }: BadgesDia
           <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>
             Cancelar
           </Button>
-          <Button type="button" onClick={handleSave} disabled={pending || !adminId || badges.length === 0}>
+          <Button type="button" onClick={() => void handleSave()} disabled={pending || !adminId || badges.length === 0}>
             {pending ? <Loader2 className="size-4 animate-spin" /> : <Check className="size-4" />}
             Salvar badges
           </Button>

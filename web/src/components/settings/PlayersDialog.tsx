@@ -1,9 +1,10 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Check, Pencil, Plus, UserRound, Users } from 'lucide-react';
+import { Pencil, Plus, UserRound, Users } from 'lucide-react';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { EmptyState, ErrorState } from '@/components/shared/DataState';
+import { DetailSkeleton } from '@/components/shared/Skeletons';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -11,13 +12,12 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { useAction } from '@/hooks/use-action';
 import { useAsyncData } from '@/hooks/use-async-data';
 import { createPlayer, getPlayers, updatePlayer } from '@/lib/api';
 import { notifyDataChanged } from '@/lib/data-events';
 import { getInitials } from '@/lib/format';
-import { cn } from '@/lib/utils';
 import type { Player, PlayerPosition, PlayerRole, PlayerType } from '@/types/api';
 
 const POSITIONS: PlayerPosition[] = ['GOL', 'ZAG', 'LAT', 'VOL', 'MEI', 'ATA'];
@@ -82,11 +82,7 @@ export function PlayersDialog({ open, onOpenChange }: PlayersDialogProps) {
             ) : (
               <div className="min-h-40 max-h-[50dvh] space-y-2 overflow-y-auto pr-1">
                 {players.loading && !players.data ? (
-                  <div className="space-y-2">
-                    {Array.from({ length: 4 }).map((_, index) => (
-                      <Skeleton key={index} className="h-14 w-full rounded-xl" />
-                    ))}
-                  </div>
+                  <DetailSkeleton label="Carregando jogadores..." rows={3} className="min-h-40" />
                 ) : null}
                 {players.error ? <ErrorState message={players.error} onRetry={players.reload} /> : null}
                 {players.data?.players.length === 0 ? (
@@ -139,9 +135,7 @@ function PlayerForm({
   onSaved?: () => void;
   onCancel: () => void;
 }) {
-  const [serverError, setServerError] = useState<string | null>(null);
-  const [pending, setPending] = useState(false);
-  const [saved, setSaved] = useState(false);
+  const { run, pending } = useAction();
 
   const form = useForm<PlayerFormValues>({
     resolver: zodResolver(playerFormSchema),
@@ -155,24 +149,21 @@ function PlayerForm({
   });
 
   async function onSubmit(values: PlayerFormValues) {
-    setPending(true);
-    setServerError(null);
-    setSaved(false);
+    const result = await run(
+      async () => {
+        if (player) {
+          await updatePlayer(player.id, values);
+        } else {
+          await createPlayer(values);
+          form.reset();
+        }
+      },
+      { successMessage: player ? 'Jogador atualizado.' : 'Jogador cadastrado.' },
+    );
 
-    try {
-      if (player) {
-        await updatePlayer(player.id, values);
-      } else {
-        await createPlayer(values);
-        form.reset();
-      }
+    if (result.ok) {
       notifyDataChanged();
-      setSaved(true);
       onSaved?.();
-    } catch (error) {
-      setServerError(error instanceof Error ? error.message : 'Não foi possível salvar o jogador');
-    } finally {
-      setPending(false);
     }
   }
 
@@ -297,20 +288,13 @@ function PlayerForm({
           />
         </div>
 
-        {serverError ? <p className="text-xs font-medium text-destructive">{serverError}</p> : null}
-        {saved ? (
-          <p className="flex items-center gap-1 text-xs font-medium text-emerald-400">
-            <Check className="size-3.5" /> Jogador salvo.
-          </p>
-        ) : null}
-
         <div className="flex items-center justify-between gap-2 pt-1">
           <Button type="button" variant="ghost" size="sm" onClick={onCancel} className="gap-1.5">
             <UserRound className="size-4" />
             Fechar
           </Button>
-          <Button type="submit" size="sm" disabled={pending} className={cn(pending && 'opacity-70')}>
-            {pending ? 'Salvando...' : player ? 'Salvar jogador' : 'Cadastrar jogador'}
+          <Button type="submit" size="sm" disabled={pending}>
+            {player ? 'Salvar jogador' : 'Cadastrar jogador'}
           </Button>
         </div>
       </form>

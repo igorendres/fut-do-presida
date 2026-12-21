@@ -1,5 +1,6 @@
-import { AlertTriangle, Crown, Loader2, Trophy } from 'lucide-react';
+import { AlertTriangle, Crown, Trophy } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { DetailSkeleton } from '@/components/shared/Skeletons';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -11,7 +12,7 @@ import {
 } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Skeleton } from '@/components/ui/skeleton';
+import { useAction } from '@/hooks/use-action';
 import { useAsyncData } from '@/hooks/use-async-data';
 import { getMatchVotes, updateMatchStatus } from '@/lib/api';
 import { notifyDataChanged } from '@/lib/data-events';
@@ -94,10 +95,9 @@ function TallyList({ title, icon, tally, tiedIds }: {
 // obriga o Admin a escolher o vencedor antes de encerrar.
 export function CloseMatchDialog({ matchId, open, onOpenChange, onClosed }: CloseMatchDialogProps) {
   const votesQuery = useAsyncData(() => getMatchVotes(matchId), [matchId], { enabled: open });
+  const { run, pending } = useAction();
   const [mvpChoice, setMvpChoice] = useState('');
   const [antiChoice, setAntiChoice] = useState('');
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
   const tally = votesQuery.data?.tally;
   const mvpTied = tiedPlayers(tally?.mvp ?? []);
@@ -109,27 +109,25 @@ export function CloseMatchDialog({ matchId, open, onOpenChange, onClosed }: Clos
   useEffect(() => {
     setMvpChoice('');
     setAntiChoice('');
-    setError(null);
   }, [votesQuery.data]);
 
   const waitingTie = (mvpTieIds.length > 0 && !mvpChoice) || (antiTieIds.length > 0 && !antiChoice);
   const loading = votesQuery.loading && !votesQuery.data;
 
   async function handleConfirm() {
-    setBusy(true);
-    setError(null);
-    try {
-      const updated = await updateMatchStatus(matchId, 'CLOSED', {
-        mvpPlayerId: mvpTieIds.length > 0 ? mvpChoice : null,
-        antiMvpPlayerId: antiTieIds.length > 0 ? antiChoice : null,
-      });
+    const result = await run(
+      () =>
+        updateMatchStatus(matchId, 'CLOSED', {
+          mvpPlayerId: mvpTieIds.length > 0 ? mvpChoice : null,
+          antiMvpPlayerId: antiTieIds.length > 0 ? antiChoice : null,
+        }),
+      { successMessage: 'Partida atualizada. Votos consolidados.' },
+    );
+
+    if (result.ok) {
       notifyDataChanged();
-      onClosed(updated);
+      onClosed(result.data);
       onOpenChange(false);
-    } catch (closeError) {
-      setError(closeError instanceof Error ? closeError.message : 'Não foi possível encerrar a partida');
-    } finally {
-      setBusy(false);
     }
   }
 
@@ -144,12 +142,7 @@ export function CloseMatchDialog({ matchId, open, onOpenChange, onClosed }: Clos
           </DialogDescription>
         </DialogHeader>
 
-        {loading ? (
-          <div className="space-y-2">
-            <Skeleton className="h-16 w-full" />
-            <Skeleton className="h-16 w-full" />
-          </div>
-        ) : null}
+        {loading ? <DetailSkeleton label="Carregando votos..." rows={3} className="min-h-40" /> : null}
 
         {votesQuery.error ? <p className="text-sm text-destructive">{votesQuery.error}</p> : null}
 
@@ -206,14 +199,11 @@ export function CloseMatchDialog({ matchId, open, onOpenChange, onClosed }: Clos
           </div>
         ) : null}
 
-        {error ? <p className="text-sm font-medium text-destructive">{error}</p> : null}
-
         <DialogFooter>
-          <Button variant="ghost" onClick={() => onOpenChange(false)} disabled={busy}>
+          <Button variant="ghost" onClick={() => onOpenChange(false)} disabled={pending}>
             Cancelar
           </Button>
-          <Button onClick={handleConfirm} disabled={busy || loading || waitingTie} className="gap-2">
-            {busy ? <Loader2 className="size-4 animate-spin" /> : null}
+          <Button onClick={() => void handleConfirm()} disabled={pending || loading || waitingTie} className="gap-2">
             {waitingTie ? 'Resolva os empates' : 'Encerrar partida'}
           </Button>
         </DialogFooter>

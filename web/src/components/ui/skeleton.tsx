@@ -1,7 +1,8 @@
+import type { ComponentProps } from 'react';
 import { cn } from '@/lib/utils';
 
-function Skeleton({ className, ...props }: React.ComponentProps<'div'>) {
-  return <div className={cn('animate-pulse rounded-xl bg-secondary', className)} {...props} />;
+function Skeleton({ className, ...props }: ComponentProps<'div'>) {
+  return <div aria-hidden className={cn('animate-pulse rounded-md bg-foreground/10', className)} {...props} />;
 }
 
 export { Skeleton };

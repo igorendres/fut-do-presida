@@ -1,7 +1,8 @@
-import { Check, Loader2, Lock, Users, Vote } from 'lucide-react';
+import { Check, Lock, Users, Vote } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
 import { useAuth } from '@/auth/AuthProvider';
 import { EmptyState, ErrorState } from '@/components/shared/DataState';
+import { DetailSkeleton } from '@/components/shared/Skeletons';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -15,7 +16,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Skeleton } from '@/components/ui/skeleton';
+import { useAction } from '@/hooks/use-action';
 import { useAsyncData } from '@/hooks/use-async-data';
 import { getMatch, submitMatchVote } from '@/lib/api';
 import { notifyDataChanged } from '@/lib/data-events';
@@ -38,12 +39,11 @@ type VoteDialogProps = {
 // como eleitor/alvo/estatística.
 export function VoteDialog({ matchId, trigger }: VoteDialogProps) {
   const { player: authPlayer } = useAuth();
+  const { run, pending } = useAction();
   const [open, setOpen] = useState(false);
   const [mvpId, setMvpId] = useState('');
   const [antiMvpId, setAntiMvpId] = useState('');
   const [stats, setStats] = useState<Record<string, StatLine>>({});
-  const [error, setError] = useState<string | null>(null);
-  const [pending, setPending] = useState(false);
 
   const { data, loading, error: loadError, reload } = useAsyncData(() => getMatch(matchId), [matchId], {
     enabled: open,
@@ -76,7 +76,6 @@ export function VoteDialog({ matchId, trigger }: VoteDialogProps) {
     );
     setMvpId('');
     setAntiMvpId('');
-    setError(null);
   }, [data]);
 
   const mvpOptions = targets.filter((entry) => entry.id !== antiMvpId);
@@ -95,26 +94,24 @@ export function VoteDialog({ matchId, trigger }: VoteDialogProps) {
       return;
     }
 
-    setPending(true);
-    setError(null);
+    const result = await run(
+      () =>
+        submitMatchVote(matchId, {
+          voterPlayerId: authPlayer.id,
+          mvpTargetId: mvpId || null,
+          antiMvpTargetId: antiMvpId || null,
+          players: statRows.map((entry) => ({
+            playerId: entry.player.id,
+            goals: stats[entry.player.id]?.goals ?? 0,
+            assists: stats[entry.player.id]?.assists ?? 0,
+          })),
+        }),
+      { successMessage: 'Votos enviados com sucesso.' },
+    );
 
-    try {
-      await submitMatchVote(matchId, {
-        voterPlayerId: authPlayer.id,
-        mvpTargetId: mvpId || null,
-        antiMvpTargetId: antiMvpId || null,
-        players: statRows.map((entry) => ({
-          playerId: entry.player.id,
-          goals: stats[entry.player.id]?.goals ?? 0,
-          assists: stats[entry.player.id]?.assists ?? 0,
-        })),
-      });
+    if (result.ok) {
       notifyDataChanged();
       setOpen(false);
-    } catch (submitError) {
-      setError(submitError instanceof Error ? submitError.message : 'Falha ao enviar voto');
-    } finally {
-      setPending(false);
     }
   }
 
@@ -138,12 +135,7 @@ export function VoteDialog({ matchId, trigger }: VoteDialogProps) {
           </DialogDescription>
         </DialogHeader>
 
-        {loading && !data ? (
-          <div className="space-y-2">
-            <Skeleton className="h-11 w-full" />
-            <Skeleton className="h-24 w-full" />
-          </div>
-        ) : null}
+        {loading && !data ? <DetailSkeleton label="Carregando votação..." rows={3} className="min-h-40" /> : null}
 
         {loadError ? <ErrorState message={loadError} onRetry={reload} /> : null}
 
@@ -241,8 +233,6 @@ export function VoteDialog({ matchId, trigger }: VoteDialogProps) {
                 </div>
               </div>
             ) : null}
-
-            {error ? <p className="text-sm text-destructive">{error}</p> : null}
           </div>
         ) : null}
 
@@ -250,8 +240,8 @@ export function VoteDialog({ matchId, trigger }: VoteDialogProps) {
           <Button variant="ghost" onClick={() => setOpen(false)} disabled={pending}>
             Cancelar
           </Button>
-          <Button onClick={handleSubmit} disabled={pending || !data || !meEligible} className="gap-2">
-            {pending ? <Loader2 className="size-4 animate-spin" /> : <Check className="size-4" />}
+          <Button onClick={() => void handleSubmit()} disabled={pending || !data || !meEligible} className="gap-2">
+            <Check className="size-4" />
             Enviar voto
           </Button>
         </DialogFooter>

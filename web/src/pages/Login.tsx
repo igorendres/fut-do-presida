@@ -1,8 +1,9 @@
-import { Loader2, Trophy } from 'lucide-react';
-import { useState, type SVGProps } from 'react';
+import { Trophy } from 'lucide-react';
+import { type SVGProps } from 'react';
 import { useAuth } from '@/auth/AuthProvider';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { useAction } from '@/hooks/use-action';
 import { SUPABASE_CONFIGURED } from '@/lib/supabase';
 
 function GoogleIcon(props: SVGProps<SVGSVGElement>) {
@@ -22,7 +23,7 @@ function GoogleIcon(props: SVGProps<SVGSVGElement>) {
       />
       <path
         fill="#EA4335"
-        d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15A11 11 0 0 0 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52Z"
+        d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15A11 11 0 0 0 12 3a11 11 0 0 0-8.82 4.06l3.66 2.84C7.44 7.31 9.53 5.38 12 5.38Z"
       />
     </svg>
   );
@@ -30,23 +31,16 @@ function GoogleIcon(props: SVGProps<SVGSVGElement>) {
 
 export function LoginPage() {
   const { signInWithGoogle } = useAuth();
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const { run, pending } = useAction();
 
   async function handleLogin() {
-    setLoading(true);
-    setError(null);
-    try {
-      await signInWithGoogle();
-    } catch (loginError) {
-      setError(loginError instanceof Error ? loginError.message : 'Falha ao iniciar login');
-      setLoading(false);
-    }
+    await run(() => signInWithGoogle(), { errorMessage: 'Falha ao iniciar login' });
   }
 
   return (
     <div className="flex min-h-dvh items-center justify-center bg-background px-4 py-10">
       <Card className="w-full max-w-sm">
+        <h1 className="sr-only">Fut do Presida</h1>
         <CardHeader className="items-center text-center">
           <span className="mb-1 flex size-12 items-center justify-center rounded-xl border border-border bg-card text-primary">
             <Trophy className="size-6" />
@@ -55,8 +49,12 @@ export function LoginPage() {
           <CardDescription>Entre para ver o ranking, as partidas e o seu perfil.</CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-3">
-          <Button type="button" onClick={() => void handleLogin()} disabled={loading || !SUPABASE_CONFIGURED}>
-            {loading ? <Loader2 className="size-4 animate-spin" /> : <GoogleIcon data-icon="inline-start" />}
+          <Button
+            type="button"
+            onClick={() => void handleLogin()}
+            disabled={pending || !SUPABASE_CONFIGURED}
+          >
+            <GoogleIcon data-icon="inline-start" />
             Entrar com Google
           </Button>
 
@@ -65,8 +63,6 @@ export function LoginPage() {
               Supabase não configurado: defina VITE_SUPABASE_URL e VITE_SUPABASE_ANON_KEY.
             </p>
           ) : null}
-
-          {error ? <p className="text-center text-xs font-medium text-destructive">{error}</p> : null}
         </CardContent>
       </Card>
     </div>

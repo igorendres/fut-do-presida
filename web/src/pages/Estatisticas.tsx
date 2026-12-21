@@ -1,12 +1,12 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import { EmptyState, ErrorState } from '@/components/shared/DataState';
+import { StatsSkeleton } from '@/components/shared/Skeletons';
 import { getTeamVisual } from '@/components/matches/TeamIdentity';
 import { ComparativeCard } from '@/components/stats/ComparativeCard';
 import { GoalkeepersCard } from '@/components/stats/GoalkeepersCard';
 import { MyStatsCard } from '@/components/stats/MyStatsCard';
 import { PlayersList } from '@/components/stats/PlayersList';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Skeleton } from '@/components/ui/skeleton';
 import { useAsyncData } from '@/hooks/use-async-data';
 import { getActiveGroup, getMatches, getStats } from '@/lib/api';
 import { formatMonthLabel } from '@/lib/format';
@@ -53,6 +53,7 @@ export function EstatisticasPage() {
 
   return (
     <div className="space-y-4">
+      <h1 className="sr-only">Estatísticas</h1>
       <div className="grid grid-cols-2 gap-2">
         <FilterSelect
           label="Temporada"
@@ -131,16 +132,6 @@ function FilterSelect({ label, color, value, onValueChange, placeholder, childre
         </SelectTrigger>
         <SelectContent>{children}</SelectContent>
       </Select>
-    </div>
-  );
-}
-
-function StatsSkeleton() {
-  return (
-    <div className="space-y-4">
-      <Skeleton className="h-56 w-full" />
-      <Skeleton className="h-72 w-full" />
-      <Skeleton className="h-40 w-full" />
     </div>
   );
 }

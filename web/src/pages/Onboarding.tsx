@@ -10,6 +10,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { useAction } from '@/hooks/use-action';
 import { ApiError, linkPlayer, onboard } from '@/lib/api';
 
 const ONBOARDING_POSITIONS = [
@@ -35,6 +36,10 @@ type LinkCandidate = {
   hasEmail: boolean;
 };
 
+function toErrorMessage(error: unknown, fallback: string): string {
+  return error instanceof Error && error.message ? error.message : fallback;
+}
+
 function parseLinkCandidate(details: unknown): LinkCandidate | null {
   if (!details || typeof details !== 'object') {
     return null;
@@ -54,7 +59,7 @@ function parseLinkCandidate(details: unknown): LinkCandidate | null {
 export function OnboardingPage() {
   const navigate = useNavigate();
   const { email, refreshMe } = useAuth();
-  const [error, setError] = useState<string | null>(null);
+  const { run, pending, showFeedback } = useAction();
   const [linkCandidate, setLinkCandidate] = useState<LinkCandidate | null>(null);
   const [ignoredPlayerId, setIgnoredPlayerId] = useState<string | null>(null);
 
@@ -64,36 +69,45 @@ export function OnboardingPage() {
   });
 
   async function handleSubmit(values: OnboardingValues) {
-    setError(null);
-    try {
-      await onboard({ ...values, ignorePlayerId: ignoredPlayerId ?? undefined });
+    const result = await run(
+      () => onboard({ ...values, ignorePlayerId: ignoredPlayerId ?? undefined }),
+      { silentError: true, successMessage: 'Perfil criado com sucesso.' },
+    );
+
+    if (result.ok) {
       await refreshMe();
       navigate('/', { replace: true });
-    } catch (submitError) {
-      const candidate =
-        submitError instanceof ApiError && submitError.status === 409
-          ? parseLinkCandidate(submitError.details)
-          : null;
-      if (candidate) {
-        setLinkCandidate(candidate);
-        return;
-      }
-      setError(submitError instanceof Error ? submitError.message : 'Não foi possível criar o perfil');
+      return;
     }
+
+    const candidate =
+      result.error instanceof ApiError && result.error.status === 409
+        ? parseLinkCandidate(result.error.details)
+        : null;
+    if (candidate) {
+      setLinkCandidate(candidate);
+      return;
+    }
+
+    showFeedback('error', toErrorMessage(result.error, 'Não foi possível criar o perfil'));
   }
 
   async function handleLink() {
     if (!linkCandidate) {
       return;
     }
-    setError(null);
-    try {
-      await linkPlayer(linkCandidate.playerId);
+    const result = await run(() => linkPlayer(linkCandidate.playerId), {
+      silentError: true,
+      successMessage: 'Perfil vinculado com sucesso.',
+    });
+
+    if (result.ok) {
       await refreshMe();
       navigate('/', { replace: true });
-    } catch (linkError) {
-      setError(linkError instanceof Error ? linkError.message : 'Não foi possível vincular o perfil');
+      return;
     }
+
+    showFeedback('error', toErrorMessage(result.error, 'Não foi possível vincular o perfil'));
   }
 
   async function handleNotMe() {
@@ -111,6 +125,7 @@ export function OnboardingPage() {
   return (
     <div className="flex min-h-dvh items-center justify-center bg-background px-4 py-10">
       <Card className="w-full max-w-md">
+        <h1 className="sr-only">Criar seu perfil</h1>
         <CardHeader className="items-center text-center">
           <span className="mb-1 flex size-12 items-center justify-center rounded-xl border border-border bg-card text-primary">
             <UserPlus className="size-6" />
@@ -219,10 +234,8 @@ export function OnboardingPage() {
                 </div>
               ) : null}
 
-              {error ? <p className="text-xs font-medium text-destructive">{error}</p> : null}
-
-              <Button type="submit" disabled={form.formState.isSubmitting}>
-                {form.formState.isSubmitting ? <Loader2 className="size-4 animate-spin" /> : null}
+              <Button type="submit" disabled={pending || form.formState.isSubmitting}>
+                {pending || form.formState.isSubmitting ? <Loader2 className="size-4 animate-spin" /> : null}
                 Concluir cadastro
               </Button>
             </form>

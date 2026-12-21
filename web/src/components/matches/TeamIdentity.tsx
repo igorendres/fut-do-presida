@@ -51,7 +51,13 @@ export function TeamCrest({ group, team, className }: TeamCrestProps) {
       style={{ borderColor: `${visual.color}66`, backgroundColor: `${visual.color}1a` }}
     >
       {visual.logoUrl ? (
-        <img src={visual.logoUrl} alt={visual.name} className="size-full object-cover" />
+        <img
+          src={visual.logoUrl}
+          alt={visual.name}
+          loading="lazy"
+          decoding="async"
+          className="size-full object-cover"
+        />
       ) : (
         <Shield className="size-1/2" style={{ color: visual.color }} aria-hidden />
       )}

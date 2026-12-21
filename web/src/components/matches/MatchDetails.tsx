@@ -2,12 +2,13 @@ import { ChevronDown, CheckCircle2, Crown, Goal, HandHelping, UserCheck, Users }
 import { useState } from 'react';
 import { useAuth } from '@/auth/AuthProvider';
 import { ErrorState } from '@/components/shared/DataState';
+import { DetailSkeleton } from '@/components/shared/Skeletons';
 import { TeamCrest, TeamLabel, getTeamVisual } from '@/components/matches/TeamIdentity';
 import { VoteProgress } from '@/components/matches/VoteProgress';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
-import { Skeleton } from '@/components/ui/skeleton';
+import { useAction } from '@/hooks/use-action';
 import { useAsyncData } from '@/hooks/use-async-data';
 import { getMatch, setMatchPresence } from '@/lib/api';
 import { notifyDataChanged } from '@/lib/data-events';
@@ -25,9 +26,8 @@ export function MatchDetails({ matchId, group }: MatchDetailsProps) {
 
   if (loading && !data) {
     return (
-      <div className="grid grid-cols-2 gap-3 p-4">
-        <Skeleton className="h-32" />
-        <Skeleton className="h-32" />
+      <div className="p-3">
+        <DetailSkeleton label="Carregando partida..." rows={3} className="min-h-40" />
       </div>
     );
   }
@@ -77,8 +77,7 @@ type PresencePanelProps = {
 // Confirmação/remoção de presença pelo próprio jogador, apenas com a partida OPEN.
 function PresencePanel({ match, onUpdated }: PresencePanelProps) {
   const { player } = useAuth();
-  const [pending, setPending] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const { run, pending } = useAction();
 
   const confirmed = Boolean(player && match.presence.some((entry) => entry.id === player.id));
 
@@ -87,16 +86,14 @@ function PresencePanel({ match, onUpdated }: PresencePanelProps) {
       return;
     }
 
-    setPending(true);
-    setError(null);
-    try {
-      await setMatchPresence(match.id, player.id, !confirmed);
+    const result = await run(
+      () => setMatchPresence(match.id, player.id, !confirmed),
+      { successMessage: confirmed ? 'Presença removida.' : 'Presença confirmada.' },
+    );
+
+    if (result.ok) {
       notifyDataChanged();
       onUpdated();
-    } catch (presenceError) {
-      setError(presenceError instanceof Error ? presenceError.message : 'Falha ao confirmar presença');
-    } finally {
-      setPending(false);
     }
   }
 
@@ -112,7 +109,7 @@ function PresencePanel({ match, onUpdated }: PresencePanelProps) {
             size="sm"
             variant={confirmed ? 'secondary' : 'default'}
             className="h-7 gap-1.5 px-2.5 text-[11px]"
-            onClick={togglePresence}
+            onClick={() => void togglePresence()}
             disabled={pending}
           >
             <UserCheck className="size-3.5" />
@@ -141,8 +138,6 @@ function PresencePanel({ match, onUpdated }: PresencePanelProps) {
           ))}
         </ul>
       )}
-
-      {error ? <p className="mt-1.5 text-[11px] font-medium text-destructive">{error}</p> : null}
     </div>
   );
 }

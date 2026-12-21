@@ -24,7 +24,7 @@ export function TopHeader({ group }: TopHeaderProps) {
   const me = authPlayer;
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border/80 bg-background/85 backdrop-blur-xl">
+    <header className="sticky top-0 z-40 border-b border-border/80 bg-background/85 pt-safe backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-3xl items-center gap-3 px-4">
         <Link to="/" className="flex min-w-0 flex-1 items-center gap-3" aria-label="Ir para o ranking">
           <span
@@ -32,7 +32,7 @@ export function TopHeader({ group }: TopHeaderProps) {
             aria-hidden
           >
             {group?.logoUrl ? (
-              <img src={group.logoUrl} alt="" className="size-full object-cover" />
+              <img src={group.logoUrl} alt="" decoding="async" className="size-full object-cover" />
             ) : (
               <Trophy className="size-5" />
             )}
