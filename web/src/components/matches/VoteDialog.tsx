@@ -1,8 +1,7 @@
-import { Check, Lock, Users, Vote } from 'lucide-react';
+import { Check, Loader2, Lock, Users, Vote } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
 import { useAuth } from '@/auth/AuthProvider';
 import { EmptyState, ErrorState } from '@/components/shared/DataState';
-import { DetailSkeleton } from '@/components/shared/Skeletons';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -16,6 +15,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Skeleton } from '@/components/ui/skeleton';
 import { useAction } from '@/hooks/use-action';
 import { useAsyncData } from '@/hooks/use-async-data';
 import { getMatch, submitMatchVote } from '@/lib/api';
@@ -135,7 +135,12 @@ export function VoteDialog({ matchId, trigger }: VoteDialogProps) {
           </DialogDescription>
         </DialogHeader>
 
-        {loading && !data ? <DetailSkeleton label="Carregando votação..." rows={3} className="min-h-40" /> : null}
+        {loading && !data ? (
+          <div className="space-y-2">
+            <Skeleton className="h-11 w-full" />
+            <Skeleton className="h-24 w-full" />
+          </div>
+        ) : null}
 
         {loadError ? <ErrorState message={loadError} onRetry={reload} /> : null}
 
@@ -241,7 +246,7 @@ export function VoteDialog({ matchId, trigger }: VoteDialogProps) {
             Cancelar
           </Button>
           <Button onClick={() => void handleSubmit()} disabled={pending || !data || !meEligible} className="gap-2">
-            <Check className="size-4" />
+            {pending ? <Loader2 className="size-4 animate-spin" /> : <Check className="size-4" />}
             Enviar voto
           </Button>
         </DialogFooter>

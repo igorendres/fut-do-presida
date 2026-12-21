@@ -2,8 +2,8 @@ import { Crown, Trophy } from 'lucide-react';
 import { useState } from 'react';
 import { PendingStatsBanner } from '@/components/matches/PendingStatsBanner';
 import { EmptyState, ErrorState } from '@/components/shared/DataState';
-import { RankingSkeleton } from '@/components/shared/Skeletons';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Skeleton } from '@/components/ui/skeleton';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useAsyncData } from '@/hooks/use-async-data';
@@ -166,5 +166,19 @@ function StatCell({ value, active }: { value: number; active: boolean }) {
     >
       {value}
     </TableCell>
+  );
+}
+
+function RankingSkeleton() {
+  return (
+    <div className="space-y-3 pt-2">
+      {Array.from({ length: 10 }).map((_, index) => (
+        <div key={index} className="flex items-center gap-2">
+          <Skeleton className="size-6 rounded-full" />
+          <Skeleton className="h-3.5 w-32" />
+          <Skeleton className="ml-auto h-3.5 w-28" />
+        </div>
+      ))}
+    </div>
   );
 }

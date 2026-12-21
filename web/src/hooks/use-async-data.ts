@@ -37,8 +37,7 @@ export function useAsyncData<T>(
     }
 
     let active = true;
-    // Stale-while-revalidate: mantém os dados antigos visíveis durante o reload.
-    setState((current) => ({ ...current, error: null, loading: true }));
+    setState((current) => ({ data: current.data, error: null, loading: true }));
 
     loaderRef.current()
       .then((data) => {
@@ -51,7 +50,7 @@ export function useAsyncData<T>(
           return;
         }
         const message = error instanceof Error ? error.message : 'Falha ao carregar dados';
-        setState((current) => ({ data: current.data, error: message, loading: false }));
+        setState({ data: null, error: message, loading: false });
       });
 
     return () => {

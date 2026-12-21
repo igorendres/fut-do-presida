@@ -1,6 +1,5 @@
-import { AlertTriangle, Crown, Trophy } from 'lucide-react';
+import { AlertTriangle, Crown, Loader2, Trophy } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { DetailSkeleton } from '@/components/shared/Skeletons';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -12,6 +11,7 @@ import {
 } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Skeleton } from '@/components/ui/skeleton';
 import { useAction } from '@/hooks/use-action';
 import { useAsyncData } from '@/hooks/use-async-data';
 import { getMatchVotes, updateMatchStatus } from '@/lib/api';
@@ -142,7 +142,12 @@ export function CloseMatchDialog({ matchId, open, onOpenChange, onClosed }: Clos
           </DialogDescription>
         </DialogHeader>
 
-        {loading ? <DetailSkeleton label="Carregando votos..." rows={3} className="min-h-40" /> : null}
+        {loading ? (
+          <div className="space-y-2">
+            <Skeleton className="h-16 w-full" />
+            <Skeleton className="h-16 w-full" />
+          </div>
+        ) : null}
 
         {votesQuery.error ? <p className="text-sm text-destructive">{votesQuery.error}</p> : null}
 
@@ -204,6 +209,7 @@ export function CloseMatchDialog({ matchId, open, onOpenChange, onClosed }: Clos
             Cancelar
           </Button>
           <Button onClick={() => void handleConfirm()} disabled={pending || loading || waitingTie} className="gap-2">
+            {pending ? <Loader2 className="size-4 animate-spin" /> : null}
             {waitingTie ? 'Resolva os empates' : 'Encerrar partida'}
           </Button>
         </DialogFooter>

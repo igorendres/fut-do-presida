@@ -1,10 +1,11 @@
 import { Check, RefreshCw, Shield } from 'lucide-react';
+import { useState } from 'react';
 import { EmptyState, ErrorState } from '@/components/shared/DataState';
-import { DetailSkeleton } from '@/components/shared/Skeletons';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Skeleton } from '@/components/ui/skeleton';
 import { useAction } from '@/hooks/use-action';
 import { useAsyncData } from '@/hooks/use-async-data';
 import { activateGroup, getGroups } from '@/lib/api';
@@ -18,10 +19,13 @@ type GroupDialogProps = {
 
 export function GroupDialog({ open, onOpenChange }: GroupDialogProps) {
   const groups = useAsyncData(() => getGroups(), [], { enabled: open });
-  const { run, pending } = useAction();
+  const { run } = useAction();
+  const [pendingId, setPendingId] = useState<string | null>(null);
 
   async function handleActivate(id: string) {
+    setPendingId(id);
     const result = await run(() => activateGroup(id), { successMessage: 'Grupo ativado.' });
+    setPendingId(null);
 
     if (result.ok) {
       groups.reload();
@@ -39,7 +43,11 @@ export function GroupDialog({ open, onOpenChange }: GroupDialogProps) {
 
         <div className="space-y-2">
           {groups.loading && !groups.data ? (
-            <DetailSkeleton label="Carregando grupos..." rows={2} className="min-h-40" />
+            <div className="space-y-2">
+              {Array.from({ length: 3 }).map((_, index) => (
+                <Skeleton key={index} className="h-16 w-full rounded-xl" />
+              ))}
+            </div>
           ) : null}
 
           {groups.error ? <ErrorState message={groups.error} onRetry={groups.reload} /> : null}
@@ -69,11 +77,11 @@ export function GroupDialog({ open, onOpenChange }: GroupDialogProps) {
                   size="sm"
                   variant="outline"
                   className="gap-1"
-                  disabled={pending}
+                  disabled={pendingId !== null}
                   onClick={() => void handleActivate(group.id)}
                 >
                   <RefreshCw className="size-3" />
-                  {pending ? 'Trocando...' : 'Ativar'}
+                  {pendingId === group.id ? 'Trocando...' : 'Ativar'}
                 </Button>
               )}
             </div>

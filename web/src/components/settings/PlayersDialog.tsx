@@ -4,7 +4,6 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { EmptyState, ErrorState } from '@/components/shared/DataState';
-import { DetailSkeleton } from '@/components/shared/Skeletons';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -12,12 +11,14 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useAction } from '@/hooks/use-action';
 import { useAsyncData } from '@/hooks/use-async-data';
 import { createPlayer, getPlayers, updatePlayer } from '@/lib/api';
 import { notifyDataChanged } from '@/lib/data-events';
 import { getInitials } from '@/lib/format';
+import { cn } from '@/lib/utils';
 import type { Player, PlayerPosition, PlayerRole, PlayerType } from '@/types/api';
 
 const POSITIONS: PlayerPosition[] = ['GOL', 'ZAG', 'LAT', 'VOL', 'MEI', 'ATA'];
@@ -82,7 +83,11 @@ export function PlayersDialog({ open, onOpenChange }: PlayersDialogProps) {
             ) : (
               <div className="min-h-40 max-h-[50dvh] space-y-2 overflow-y-auto pr-1">
                 {players.loading && !players.data ? (
-                  <DetailSkeleton label="Carregando jogadores..." rows={3} className="min-h-40" />
+                  <div className="space-y-2">
+                    {Array.from({ length: 4 }).map((_, index) => (
+                      <Skeleton key={index} className="h-14 w-full rounded-xl" />
+                    ))}
+                  </div>
                 ) : null}
                 {players.error ? <ErrorState message={players.error} onRetry={players.reload} /> : null}
                 {players.data?.players.length === 0 ? (
@@ -293,8 +298,8 @@ function PlayerForm({
             <UserRound className="size-4" />
             Fechar
           </Button>
-          <Button type="submit" size="sm" disabled={pending}>
-            {player ? 'Salvar jogador' : 'Cadastrar jogador'}
+          <Button type="submit" size="sm" disabled={pending} className={cn(pending && 'opacity-70')}>
+            {pending ? 'Salvando...' : player ? 'Salvar jogador' : 'Cadastrar jogador'}
           </Button>
         </div>
       </form>

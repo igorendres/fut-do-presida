@@ -1,5 +1,4 @@
 import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from 'react';
-import { LoadingOverlay } from '@/components/feedback/LoadingOverlay';
 import {
   TopFeedbackBanner,
   type FeedbackToast,
@@ -42,7 +41,7 @@ export function FeedbackProvider({ children }: { children: ReactNode }) {
 
   const dismissFeedback = useCallback(() => setFeedback(null), []);
 
-  // Único caminho das ações de usuário: overlay no processar, banner no fim, sempre fecha no finally.
+  // Único caminho das ações de usuário: banner no fim, sempre fecha no finally.
   const runAction = useCallback(
     async function run<T>(action: () => Promise<T>, options: RunActionOptions = {}): Promise<ActionResult<T>> {
       setPendingCount((count) => count + 1);
@@ -72,7 +71,6 @@ export function FeedbackProvider({ children }: { children: ReactNode }) {
   return (
     <FeedbackContext.Provider value={value}>
       {children}
-      <LoadingOverlay visible={pendingCount > 0} />
       <TopFeedbackBanner feedback={feedback} onDismiss={dismissFeedback} />
     </FeedbackContext.Provider>
   );

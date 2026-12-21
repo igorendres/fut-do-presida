@@ -1,4 +1,4 @@
-import { Trophy } from 'lucide-react';
+import { Loader2, Trophy } from 'lucide-react';
 import { type SVGProps } from 'react';
 import { useAuth } from '@/auth/AuthProvider';
 import { Button } from '@/components/ui/button';
@@ -54,7 +54,7 @@ export function LoginPage() {
             onClick={() => void handleLogin()}
             disabled={pending || !SUPABASE_CONFIGURED}
           >
-            <GoogleIcon data-icon="inline-start" />
+            {pending ? <Loader2 className="size-4 animate-spin" /> : <GoogleIcon data-icon="inline-start" />}
             Entrar com Google
           </Button>
 

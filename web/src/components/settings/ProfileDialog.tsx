@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { EmptyState } from '@/components/shared/DataState';
-import { DetailSkeleton } from '@/components/shared/Skeletons';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import {
@@ -18,6 +17,7 @@ import {
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Skeleton } from '@/components/ui/skeleton';
 import { useAction } from '@/hooks/use-action';
 import { updatePlayerProfile, uploadPlayerAvatar } from '@/lib/api';
 import { notifyDataChanged } from '@/lib/data-events';
@@ -145,7 +145,17 @@ export function ProfileDialog({ open, onOpenChange, player, loading = false }: P
           <DialogDescription>Atualize sua foto, nome, apelido e posição.</DialogDescription>
         </DialogHeader>
 
-        {loading && !player ? <DetailSkeleton label="Carregando perfil..." rows={4} className="min-h-56" /> : !player ? (
+        {loading && !player ? (
+          <div className="space-y-4 py-4">
+            <div className="flex items-center gap-3">
+              <Skeleton className="size-16 rounded-full" />
+              <Skeleton className="h-9 w-28" />
+            </div>
+            <Skeleton className="h-10 w-full" />
+            <Skeleton className="h-10 w-full" />
+            <Skeleton className="h-10 w-full" />
+          </div>
+        ) : !player ? (
           <EmptyState
             title="Jogador não encontrado"
             description="Não foi possível identificar o jogador ativo."

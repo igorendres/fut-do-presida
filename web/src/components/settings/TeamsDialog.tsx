@@ -2,7 +2,6 @@ import { Camera, Check, Loader2, Shield, Trash2 } from 'lucide-react';
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import { z } from 'zod';
 import { EmptyState } from '@/components/shared/DataState';
-import { DetailSkeleton } from '@/components/shared/Skeletons';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -14,6 +13,7 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Skeleton } from '@/components/ui/skeleton';
 import { useAction } from '@/hooks/use-action';
 import { updateGroupTeams } from '@/lib/api';
 import { notifyDataChanged } from '@/lib/data-events';
@@ -143,7 +143,12 @@ export function TeamsDialog({ open, onOpenChange, group, loading = false }: Team
           </DialogDescription>
         </DialogHeader>
 
-        {loading && !group ? <DetailSkeleton label="Carregando times..." rows={3} className="min-h-56" /> : !group ? (
+        {loading && !group ? (
+          <div className="space-y-3 py-2">
+            <Skeleton className="h-40 w-full rounded-xl" />
+            <Skeleton className="h-40 w-full rounded-xl" />
+          </div>
+        ) : !group ? (
           <EmptyState
             title="Grupo não encontrado"
             description="Ative um grupo para personalizar os times."

@@ -2,12 +2,12 @@ import { ChevronDown, CheckCircle2, Crown, Goal, HandHelping, UserCheck, Users }
 import { useState } from 'react';
 import { useAuth } from '@/auth/AuthProvider';
 import { ErrorState } from '@/components/shared/DataState';
-import { DetailSkeleton } from '@/components/shared/Skeletons';
 import { TeamCrest, TeamLabel, getTeamVisual } from '@/components/matches/TeamIdentity';
 import { VoteProgress } from '@/components/matches/VoteProgress';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
+import { Skeleton } from '@/components/ui/skeleton';
 import { useAction } from '@/hooks/use-action';
 import { useAsyncData } from '@/hooks/use-async-data';
 import { getMatch, setMatchPresence } from '@/lib/api';
@@ -26,8 +26,9 @@ export function MatchDetails({ matchId, group }: MatchDetailsProps) {
 
   if (loading && !data) {
     return (
-      <div className="p-3">
-        <DetailSkeleton label="Carregando partida..." rows={3} className="min-h-40" />
+      <div className="grid grid-cols-2 gap-3 p-4">
+        <Skeleton className="h-32" />
+        <Skeleton className="h-32" />
       </div>
     );
   }

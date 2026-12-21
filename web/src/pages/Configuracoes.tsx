@@ -13,7 +13,6 @@ import {
 import { useState } from 'react';
 import { useAuth } from '@/auth/AuthProvider';
 import { EmptyState, ErrorState } from '@/components/shared/DataState';
-import { SettingsSkeleton } from '@/components/shared/Skeletons';
 import { BadgesDialog } from '@/components/settings/BadgesDialog';
 import { GroupDialog } from '@/components/settings/GroupDialog';
 import { ManagementSheet } from '@/components/settings/ManagementSheet';
@@ -21,6 +20,7 @@ import { PlayersDialog } from '@/components/settings/PlayersDialog';
 import { ProfileDialog } from '@/components/settings/ProfileDialog';
 import { TeamsDialog } from '@/components/settings/TeamsDialog';
 import { Card } from '@/components/ui/card';
+import { Skeleton } from '@/components/ui/skeleton';
 import { useAction } from '@/hooks/use-action';
 import { useAsyncData } from '@/hooks/use-async-data';
 import { getActiveGroup } from '@/lib/api';
@@ -124,7 +124,19 @@ export function ConfiguracoesPage() {
   return (
     <>
       <h1 className="sr-only">Configurações</h1>
-      {loading ? <SettingsSkeleton /> : null}
+      {loading ? (
+        <Card className="divide-y divide-border/70 overflow-hidden">
+          {Array.from({ length: ITEMS.length }).map((_, index) => (
+            <div key={index} className="flex items-center gap-3 px-4 py-3.5">
+              <Skeleton className="size-10 rounded-xl" />
+              <div className="flex-1 space-y-1.5">
+                <Skeleton className="h-3.5 w-32" />
+                <Skeleton className="h-3 w-48" />
+              </div>
+            </div>
+          ))}
+        </Card>
+      ) : null}
 
       {!loading && loadError ? <ErrorState message={loadError} onRetry={retryAll} /> : null}
 

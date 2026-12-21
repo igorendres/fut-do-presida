@@ -1,7 +1,6 @@
 import { Check, ChevronDown, ChevronUp, GripVertical, Loader2, Medal } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { EmptyState } from '@/components/shared/DataState';
-import { DetailSkeleton } from '@/components/shared/Skeletons';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -14,6 +13,7 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Skeleton } from '@/components/ui/skeleton';
 import { Switch } from '@/components/ui/switch';
 import { useAction } from '@/hooks/use-action';
 import { useAsyncData } from '@/hooks/use-async-data';
@@ -156,7 +156,11 @@ export function BadgesDialog({ open, onOpenChange, groupId, adminId }: BadgesDia
         ) : null}
 
         {loading && !data && adminId ? (
-          <DetailSkeleton label="Carregando badges..." rows={4} className="min-h-56" />
+          <div className="space-y-3">
+            {Array.from({ length: 3 }).map((_, index) => (
+              <Skeleton key={index} className="h-36 w-full rounded-xl" />
+            ))}
+          </div>
         ) : null}
 
         {loadError ? (

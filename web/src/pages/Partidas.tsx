@@ -4,8 +4,8 @@ import { useAuth } from '@/auth/AuthProvider';
 import { EmptyState, ErrorState } from '@/components/shared/DataState';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { MatchCard } from '@/components/matches/MatchCard';
-import { MatchListSkeleton } from '@/components/shared/Skeletons';
 import { Button } from '@/components/ui/button';
+import { Skeleton } from '@/components/ui/skeleton';
 import { useAction } from '@/hooks/use-action';
 import { useAsyncData } from '@/hooks/use-async-data';
 import { createMatch, getActiveGroup, getMatches } from '@/lib/api';
@@ -46,13 +46,19 @@ export function PartidasPage() {
           isAdmin ? (
             <Button size="sm" className="gap-1.5" onClick={() => void handleCreate()} disabled={pending}>
               <Plus className="size-4" />
-              Nova partida
+              {pending ? 'Criando...' : 'Nova partida'}
             </Button>
           ) : null
         }
       />
 
-      {loading && !data ? <MatchListSkeleton /> : null}
+      {loading && !data ? (
+        <div className="space-y-4">
+          {Array.from({ length: 3 }).map((_, index) => (
+            <Skeleton key={index} className="h-48 w-full" />
+          ))}
+        </div>
+      ) : null}
 
       {error ? <ErrorState message={error} onRetry={reload} /> : null}
 

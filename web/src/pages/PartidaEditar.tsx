@@ -3,7 +3,6 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from '@/auth/AuthProvider';
 import { ErrorState } from '@/components/shared/DataState';
-import { DetailSkeleton } from '@/components/shared/Skeletons';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { CloseMatchDialog } from '@/components/matches/CloseMatchDialog';
 import { TeamBoard, type BoardEntry } from '@/components/matches/TeamBoard';
@@ -20,6 +19,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Skeleton } from '@/components/ui/skeleton';
 import { useAction } from '@/hooks/use-action';
 import { useAsyncData } from '@/hooks/use-async-data';
 import {
@@ -34,6 +34,8 @@ import {
 import { notifyDataChanged } from '@/lib/data-events';
 import { isoToInputDate, isoToInputTime, todayInputValue } from '@/lib/format';
 import type { MatchDetail, MatchStatus } from '@/types/api';
+
+type BusyState = 'status' | 'info' | 'teams' | 'balance' | 'score' | 'delete' | null;
 
 // Seletor visual dos 4 estados da partida — troca sempre manual do Admin.
 const STATUS_OPTIONS: Array<{ status: MatchStatus; label: string; hint: string }> = [
@@ -68,7 +70,8 @@ export function PartidaEditarPage() {
   const [whiteScore, setWhiteScore] = useState('0');
   const [blackScore, setBlackScore] = useState('0');
   const [teamSize, setTeamSize] = useState('8');
-  const { run, pending } = useAction();
+  const { run } = useAction();
+  const [busy, setBusy] = useState<BusyState>(null);
   const [closeOpen, setCloseOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
 
@@ -98,8 +101,10 @@ export function PartidaEditarPage() {
     setTime(isoToInputTime(updated.date));
   }
 
-  async function runAction(action: () => Promise<MatchDetail>, okMessage: string) {
+  async function runAction(kind: BusyState, action: () => Promise<MatchDetail>, okMessage: string) {
+    setBusy(kind);
     const result = await run(action, { successMessage: okMessage });
+    setBusy(null);
     if (result.ok) {
       applyLocal(result.data);
       notifyDataChanged();
@@ -108,7 +113,7 @@ export function PartidaEditarPage() {
 
   const changeStatus = (target: MatchStatus) => {
     const label = STATUS_OPTIONS.find((option) => option.status === target)?.label ?? target;
-    return runAction(() => updateMatchStatus(id, target), `Status: ${label}`);
+    return runAction('status', () => updateMatchStatus(id, target), `Status: ${label}`);
   };
 
   // Fechar passa pelo modal: mostra consolidação e obrige escolha em empate.
@@ -122,7 +127,9 @@ export function PartidaEditarPage() {
 
   // Apagar: confirmação em modal, cascata no server remove escalação/presença/votos.
   async function handleDelete() {
+    setBusy('delete');
     const result = await run(() => deleteMatch(id), { successMessage: 'Partida apagada.' });
+    setBusy(null);
     if (result.ok) {
       notifyDataChanged();
       navigate('/partidas');
@@ -133,12 +140,14 @@ export function PartidaEditarPage() {
 
   const saveInfo = () =>
     runAction(
+      'info',
       () => updateMatch(id, { date: `${date}T${time}:00-03:00`, location }),
       'Dados da partida salvos.',
     );
 
   const saveTeams = () =>
     runAction(
+      'teams',
       () =>
         setMatchTeams(
           id,
@@ -154,16 +163,17 @@ export function PartidaEditarPage() {
     );
 
   const balanceTeams = () =>
-    runAction(() => autoBalanceTeams(id, Number(teamSize)), 'Times sorteados entre os confirmados.');
+    runAction('balance', () => autoBalanceTeams(id, Number(teamSize)), 'Times sorteados entre os confirmados.');
 
   const saveScore = () =>
     runAction(
+      'score',
       () => updateMatch(id, { whiteScore: Number(whiteScore), blackScore: Number(blackScore) }),
       'Placar salvo.',
     );
 
   if (meLoading && !authPlayer) {
-    return <DetailSkeleton label="Carregando seu perfil..." rows={3} className="min-h-64" />;
+    return <Skeleton className="h-64 w-full" />;
   }
 
   if (!authPlayer || authPlayer.role !== 'ADMIN') {
@@ -173,7 +183,13 @@ export function PartidaEditarPage() {
   }
 
   if (matchQuery.loading && !matchQuery.data) {
-    return <DetailSkeleton label="Carregando partida..." rows={4} className="min-h-72" />;
+    return (
+      <div className="space-y-3">
+        <Skeleton className="h-10 w-48" />
+        <Skeleton className="h-24 w-full" />
+        <Skeleton className="h-48 w-full" />
+      </div>
+    );
   }
 
   if (matchQuery.error) {
@@ -253,7 +269,7 @@ export function PartidaEditarPage() {
                   key={option.status}
                   type="button"
                   onClick={() => handleStatusClick(option.status)}
-                  disabled={pending}
+                  disabled={busy !== null}
                   className={`flex flex-col items-center gap-0.5 rounded-lg border px-1 py-2 text-center transition-colors ${
                     active
                       ? 'border-primary bg-primary/15 text-primary'
@@ -295,10 +311,10 @@ export function PartidaEditarPage() {
             size="sm"
             className="mt-2 w-full gap-1.5"
             onClick={() => void saveInfo()}
-            disabled={pending || location.trim().length < 2}
+            disabled={busy !== null || location.trim().length < 2}
           >
             <Save className="size-3.5" />
-            Salvar dados
+            {busy === 'info' ? 'Salvando...' : 'Salvar dados'}
           </Button>
         </section>
 
@@ -348,7 +364,7 @@ export function PartidaEditarPage() {
                   size="sm"
                   className="gap-1.5"
                   onClick={() => void balanceTeams()}
-                  disabled={pending || !canDraw}
+                  disabled={busy !== null || !canDraw}
                   title={
                     match.status === 'OPEN'
                       ? 'Sorteia só entre os confirmados'
@@ -399,10 +415,10 @@ export function PartidaEditarPage() {
               size="sm"
               className="mt-2 w-full gap-1.5"
               onClick={() => void saveTeams()}
-              disabled={pending || lineup.length < 2}
+              disabled={busy !== null || lineup.length < 2}
             >
               <Save className="size-3.5" />
-              Salvar escalação
+              {busy === 'teams' ? 'Salvando...' : 'Salvar escalação'}
             </Button>
           </section>
         ) : null}
@@ -441,9 +457,13 @@ export function PartidaEditarPage() {
               />
             </div>
           </div>
-          <Button className="mt-2 w-full gap-1.5" onClick={() => void saveScore()} disabled={pending}>
+          <Button
+            className="mt-2 w-full gap-1.5"
+            onClick={() => void saveScore()}
+            disabled={busy !== null}
+          >
             <Save className="size-3.5" />
-            Salvar placar
+            {busy === 'score' ? 'Salvando...' : 'Salvar placar'}
           </Button>
           <p className="mt-1.5 text-[10px] text-muted-foreground">
             Placar não precisa bater com gols/assistências lançados.
@@ -463,7 +483,7 @@ export function PartidaEditarPage() {
             size="sm"
             className="w-full gap-1.5"
             onClick={() => setDeleteOpen(true)}
-            disabled={pending}
+            disabled={busy !== null}
           >
             <Trash2 className="size-3.5" />
             Apagar partida
@@ -498,11 +518,15 @@ export function PartidaEditarPage() {
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
-            <Button variant="ghost" onClick={() => setDeleteOpen(false)} disabled={pending}>
+            <Button variant="ghost" onClick={() => setDeleteOpen(false)} disabled={busy !== null}>
               Cancelar
             </Button>
-            <Button variant="destructive" onClick={() => void handleDelete()} disabled={pending}>
-              Apagar definitivamente
+            <Button
+              variant="destructive"
+              onClick={() => void handleDelete()}
+              disabled={busy !== null}
+            >
+              {busy === 'delete' ? 'Apagando...' : 'Apagar definitivamente'}
             </Button>
           </DialogFooter>
         </DialogContent>

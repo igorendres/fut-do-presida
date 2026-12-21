@@ -1,5 +1,6 @@
-import { Banknote, Briefcase, CalendarRange, Loader2, RefreshCw, Users } from 'lucide-react';
+import { Banknote, Briefcase, CalendarRange, RefreshCw, Users } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Skeleton } from '@/components/ui/skeleton';
 import { useAsyncData } from '@/hooks/use-async-data';
 import { getActiveGroup } from '@/lib/api';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
@@ -46,7 +47,7 @@ export function ManagementSheet({ open, onOpenChange }: ManagementSheetProps) {
             <div className="min-w-0 flex-1">
               <p className="text-[10px] uppercase tracking-wide text-muted-foreground">Grupo ativo</p>
               {group.loading && !group.data ? (
-                <Loader2 className="mt-1 size-4 animate-spin text-primary" aria-hidden />
+                <Skeleton className="mt-1 h-4 w-32" />
               ) : (
                 <p className="truncate text-sm font-semibold">{group.data?.name ?? 'Nenhum grupo ativo'}</p>
               )}
