@@ -74,6 +74,7 @@ export type RankingResponse = {
   season: Season;
   sortBy: RankingSortBy;
   players: RankingRow[];
+  goalkeepers: GoalkeeperStats[];
 };
 
 export type MatchListItem = {

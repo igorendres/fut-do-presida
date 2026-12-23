@@ -3,7 +3,8 @@ import { resultForTeam } from '../lib/match-result.js';
 import * as matchRepository from '../repositories/match.repository.js';
 import * as playerRepository from '../repositories/player.repository.js';
 import type { PlayerSummary } from '../repositories/player.repository.js';
-import type { RankingQuery } from '../schemas/ranking.schema.js';
+import type { RankingQuery, RankingSortBy } from '../schemas/ranking.schema.js';
+import { buildGoalkeepers } from './goalkeeper.service.js';
 import { resolveSeason, toSeasonDto } from './season.service.js';
 
 type Tally = {
@@ -39,24 +40,38 @@ function toSummary(player: Player): PlayerSummary {
   };
 }
 
-function compareRows(left: RankingRow, right: RankingRow): number {
-  if (right.V !== left.V) {
-    return right.V - left.V;
-  }
+function byDesc(key: keyof Tally, left: RankingRow, right: RankingRow): number {
+  return right[key] - left[key];
+}
 
-  if (left.J !== right.J) {
-    return left.J - right.J;
-  }
-
-  if (right.G !== left.G) {
-    return right.G - left.G;
-  }
-
-  if (right.A !== left.A) {
-    return right.A - left.A;
-  }
-
+function byName(left: RankingRow, right: RankingRow): number {
   return left.player.name.localeCompare(right.player.name, 'pt-BR');
+}
+
+// Ordenações determinísticas por critério (nunca mutam a resposta original).
+const COMPARATORS: Record<RankingSortBy, (left: RankingRow, right: RankingRow) => number> = {
+  wins: (left, right) =>
+    byDesc('V', left, right) ||
+    left.J - right.J ||
+    byDesc('G', left, right) ||
+    byDesc('A', left, right) ||
+    byName(left, right),
+  goals: (left, right) =>
+    byDesc('G', left, right) ||
+    byDesc('A', left, right) ||
+    byDesc('V', left, right) ||
+    left.J - right.J ||
+    byName(left, right),
+  assists: (left, right) =>
+    byDesc('A', left, right) ||
+    byDesc('G', left, right) ||
+    byDesc('V', left, right) ||
+    left.J - right.J ||
+    byName(left, right),
+};
+
+function compareRows(left: RankingRow, right: RankingRow, sortBy: RankingSortBy): number {
+  return COMPARATORS[sortBy](left, right);
 }
 
 export async function getRanking(query: RankingQuery) {
@@ -118,11 +133,13 @@ export async function getRanking(query: RankingQuery) {
     isLastMatchMvp: lastMvpId !== null && player.id === lastMvpId,
   }));
 
-  rows.sort(compareRows);
+  const sorted = [...rows].sort((left, right) => compareRows(left, right, query.sortBy));
 
   return {
     season: toSeasonDto(season),
     sortBy: query.sortBy,
-    players: rows.map((row, index) => ({ ...row, rank: index + 1 })),
+    players: sorted.map((row, index) => ({ ...row, rank: index + 1 })),
+    // Goleiros (legado + ao vivo), mesmos dados da tela de Estatísticas.
+    goalkeepers: buildGoalkeepers(players, matches),
   };
 }

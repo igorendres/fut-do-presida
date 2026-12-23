@@ -1,14 +1,16 @@
 import { Crown, Trophy } from 'lucide-react';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { PendingStatsBanner } from '@/components/matches/PendingStatsBanner';
 import { EmptyState, ErrorState } from '@/components/shared/DataState';
+import { GoalkeepersCard } from '@/components/stats/GoalkeepersCard';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useAsyncData } from '@/hooks/use-async-data';
-import { getRanking } from '@/lib/api';
+import { getActiveGroup, getRanking } from '@/lib/api';
 import { getInitials } from '@/lib/format';
+import { sortRankingRows } from '@/lib/ranking-sort';
 import { cn } from '@/lib/utils';
 import type { RankingSortBy } from '@/types/api';
 
@@ -23,6 +25,10 @@ const STAT_COLUMNS = ['J', 'V', 'E', 'D', 'G', 'A'] as const;
 export function RankingPage() {
   const [focus, setFocus] = useState<RankingSortBy>('wins');
   const { data, loading, error, reload } = useAsyncData(() => getRanking(), []);
+  const group = useAsyncData(() => getActiveGroup(), []);
+
+  // Sort local: troca de aba instantânea, sem refetch (rank recalculado).
+  const players = useMemo(() => sortRankingRows(data?.players ?? [], focus), [data, focus]);
 
   const activeColumn = SORT_TABS.find((tab) => tab.value === focus)?.column ?? 'V';
 
@@ -48,7 +54,7 @@ export function RankingPage() {
       {loading && !data ? <RankingSkeleton /> : null}
       {error ? <ErrorState message={error} onRetry={reload} /> : null}
 
-      {data && data.players.length === 0 ? (
+      {data && players.length === 0 ? (
         <EmptyState
           title="Nenhum jogador no ranking"
           description="Finalize partidas para calcular o ranking da temporada."
@@ -56,7 +62,7 @@ export function RankingPage() {
         />
       ) : null}
 
-      {data && data.players.length > 0 ? (
+      {data && players.length > 0 ? (
         <Table className="text-xs">
           <TableHeader>
             <TableRow className="border-border/80 hover:bg-transparent">
@@ -70,8 +76,10 @@ export function RankingPage() {
                 <TableHead
                   key={column}
                   className={cn(
-                    'h-9 w-6 px-0 text-center text-[10px] font-semibold sm:w-8',
-                    column === activeColumn ? 'text-foreground' : 'text-muted-foreground',
+                    'relative h-9 w-6 px-0 text-center text-[10px] font-semibold sm:w-8',
+                    column === activeColumn
+                      ? 'text-foreground after:absolute after:inset-x-1 after:bottom-0 after:h-0.5 after:rounded-full after:bg-[var(--medal-1)]'
+                      : 'text-muted-foreground',
                   )}
                 >
                   {column}
@@ -81,7 +89,7 @@ export function RankingPage() {
           </TableHeader>
 
           <TableBody>
-            {data.players.map((row) => (
+            {players.map((row) => (
               <TableRow key={row.player.id} className="border-border/50 hover:bg-muted/60">
                 <TableCell className="max-w-0 px-0 py-2">
                   <div className="flex items-center gap-2">
@@ -120,6 +128,10 @@ export function RankingPage() {
           </TableBody>
         </Table>
       ) : null}
+
+      {data && data.goalkeepers.length > 0 ? (
+        <GoalkeepersCard goalkeepers={data.goalkeepers} group={group.data} />
+      ) : null}
     </div>
   );
 }
@@ -155,7 +167,7 @@ function StatCell({ value, active }: { value: number; active: boolean }) {
     <TableCell
       className={cn(
         'w-6 px-0 text-center text-[11px] tabular-nums sm:w-8 sm:text-xs',
-        active ? 'font-bold text-foreground' : 'font-medium text-foreground/75',
+        active ? 'bg-muted font-bold text-foreground' : 'font-medium text-foreground/75',
       )}
     >
       {value}

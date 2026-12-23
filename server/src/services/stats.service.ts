@@ -6,6 +6,7 @@ import type { MatchDetail } from '../repositories/match.repository.js';
 import * as playerRepository from '../repositories/player.repository.js';
 import type { BadgeRuleType, Team } from '../schemas/enums.js';
 import type { StatsQuery } from '../schemas/stats.schema.js';
+import { buildGoalkeepers } from './goalkeeper.service.js';
 import { resolveSeason, toSeasonDto } from './season.service.js';
 type TeamGeneral = {
   matches: number;
@@ -327,75 +328,6 @@ function buildPlayerSummaries(
       right.G - left.G ||
       right.A - left.A ||
       left.player.name.localeCompare(right.player.name, 'pt-BR'),
-  );
-}
-
-function buildGoalkeepers(
-  players: Awaited<ReturnType<typeof playerRepository.findManyByGroup>>,
-  matches: MatchDetail[],
-) {
-  const byPlayer = new Map(players.map((player) => [player.id, player]));
-  const rows = new Map<
-    string,
-    {
-      player: (typeof players)[number];
-      matches: number;
-      goalsConceded: number;
-      byTeam: Record<Team, { matches: number; goalsConceded: number }>;
-    }
-  >();
-
-  // Saldo legado (app anterior): total + split B/P. byTeam.matches desconhecido na fonte → 0.
-  for (const player of players) {
-    if (player.legacyGkMatches === 0 && player.legacyGkConceded === 0) {
-      continue;
-    }
-    rows.set(player.id, {
-      player,
-      matches: player.legacyGkMatches,
-      goalsConceded: player.legacyGkConceded,
-      byTeam: {
-        PRIMARY: { matches: 0, goalsConceded: player.legacyGkConcededPrimary },
-        SECONDARY: { matches: 0, goalsConceded: player.legacyGkConcededSecondary },
-      },
-    });
-  }
-
-  for (const match of matches) {
-    for (const entry of match.players) {
-      if (!entry.isGoalkeeper) {
-        continue;
-      }
-
-      const player = byPlayer.get(entry.playerId);
-      if (!player) {
-        continue;
-      }
-
-      const team = entry.team as Team;
-      const row =
-        rows.get(player.id) ??
-        {
-          player,
-          matches: 0,
-          goalsConceded: 0,
-          byTeam: {
-            PRIMARY: { matches: 0, goalsConceded: 0 },
-            SECONDARY: { matches: 0, goalsConceded: 0 },
-          },
-        };
-
-      row.matches += 1;
-      row.goalsConceded += entry.goalsConcededAsGk;
-      row.byTeam[team].matches += 1;
-      row.byTeam[team].goalsConceded += entry.goalsConcededAsGk;
-      rows.set(player.id, row);
-    }
-  }
-
-  return [...rows.values()].sort(
-    (left, right) =>
-      left.goalsConceded - right.goalsConceded || left.player.name.localeCompare(right.player.name, 'pt-BR'),
   );
 }
 
