@@ -1,4 +1,5 @@
 import { useMemo, useState, type ReactNode } from 'react';
+import { useTheme } from '@/components/theme/ThemeProvider';
 import { EmptyState, ErrorState } from '@/components/shared/DataState';
 import { getTeamVisual } from '@/components/matches/TeamIdentity';
 import { ComparativeCard } from '@/components/stats/ComparativeCard';
@@ -10,6 +11,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useAsyncData } from '@/hooks/use-async-data';
 import { getActiveGroup, getMatches, getStats } from '@/lib/api';
 import { formatMonthLabel } from '@/lib/format';
+import { readableTeamColor, teamBorderColor } from '@/lib/team-color';
 
 export function EstatisticasPage() {
   const [seasonId, setSeasonId] = useState('');
@@ -117,16 +119,18 @@ type FilterSelectProps = {
 };
 
 function FilterSelect({ label, color, value, onValueChange, placeholder, children }: FilterSelectProps) {
+  const { theme } = useTheme();
+
   return (
     <div className="space-y-1.5">
       <p className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
-        <span className="size-1.5 rounded-full" style={{ backgroundColor: color }} />
+        <span className="size-1.5 rounded-full" style={{ backgroundColor: readableTeamColor(color, theme) }} />
         {label}
       </p>
       <Select value={value} onValueChange={onValueChange}>
         <SelectTrigger
           className="h-10 bg-card/80 px-2 text-[11px]"
-          style={{ borderColor: `${color}33` }}
+          style={{ borderColor: teamBorderColor(color, theme) }}
         >
           <SelectValue placeholder={placeholder} />
         </SelectTrigger>

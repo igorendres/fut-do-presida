@@ -1,6 +1,8 @@
 import { Goal, Handshake, Scale, Shield, Swords, X, type LucideIcon } from 'lucide-react';
 import { TeamCrest, getTeamVisual } from '@/components/matches/TeamIdentity';
+import { useTheme } from '@/components/theme/ThemeProvider';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { readableTeamColor } from '@/lib/team-color';
 import type { Group, Team, TeamGeneral } from '@/types/api';
 
 type ComparativeCardProps = {
@@ -18,8 +20,11 @@ const METRICS: Array<{ key: keyof TeamGeneral; label: string; icon: LucideIcon }
 ];
 
 export function ComparativeCard({ general, group }: ComparativeCardProps) {
+  const { theme } = useTheme();
   const primary = getTeamVisual(group, 'PRIMARY');
   const secondary = getTeamVisual(group, 'SECONDARY');
+  const primaryInk = readableTeamColor(primary.color, theme);
+  const secondaryInk = readableTeamColor(secondary.color, theme);
 
   return (
     <Card>
@@ -41,14 +46,14 @@ export function ComparativeCard({ general, group }: ComparativeCardProps) {
         <div className="divide-y divide-border/50">
           {METRICS.map((metric) => (
             <div key={metric.key} className="grid grid-cols-[1fr_auto_1fr] items-center py-2">
-              <span className="text-sm font-bold tabular-nums" style={{ color: primary.color }}>
+              <span className="text-sm font-bold tabular-nums" style={{ color: primaryInk }}>
                 {formatValue(general.PRIMARY[metric.key], metric.key === 'goalDiff')}
               </span>
               <span className="flex min-w-[104px] items-center justify-center gap-1.5 text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
                 <metric.icon className="size-3" />
                 {metric.label}
               </span>
-              <span className="text-right text-sm font-bold tabular-nums" style={{ color: secondary.color }}>
+              <span className="text-right text-sm font-bold tabular-nums" style={{ color: secondaryInk }}>
                 {formatValue(general.SECONDARY[metric.key], metric.key === 'goalDiff')}
               </span>
             </div>
@@ -60,12 +65,16 @@ export function ComparativeCard({ general, group }: ComparativeCardProps) {
 }
 
 function TeamHeading({ team, group, align = 'left' }: { team: Team; group: Group | null; align?: 'left' | 'right' }) {
+  const { theme } = useTheme();
   const visual = getTeamVisual(group, team);
 
   return (
     <div className={align === 'right' ? 'flex flex-row-reverse items-center gap-1.5' : 'flex items-center gap-1.5'}>
       <TeamCrest group={group} team={team} className="size-4" />
-      <span className="truncate text-[10px] font-bold uppercase tracking-wide" style={{ color: visual.color }}>
+      <span
+        className="truncate text-[10px] font-bold uppercase tracking-wide"
+        style={{ color: readableTeamColor(visual.color, theme) }}
+      >
         {visual.name}
       </span>
     </div>
