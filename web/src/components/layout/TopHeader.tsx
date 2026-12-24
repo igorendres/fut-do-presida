@@ -1,4 +1,3 @@
-import { Trophy } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '@/auth/AuthProvider';
 import { ThemeToggle } from '@/components/theme/ThemeToggle';
@@ -37,11 +36,12 @@ export function TopHeader({ group }: TopHeaderProps) {
             style={{ color: primaryColor }}
             aria-hidden
           >
-            {group?.logoUrl ? (
-              <img src={group.logoUrl} alt="" decoding="async" className="size-full object-cover" />
-            ) : (
-              <Trophy className="size-5" />
-            )}
+            <img
+              src={group?.logoUrl ?? '/logo.jpg'}
+              alt=""
+              decoding="async"
+              className="size-full object-cover"
+            />
           </span>
           <span className="min-w-0">
             <span className="block truncate text-base font-black uppercase leading-tight tracking-tight">

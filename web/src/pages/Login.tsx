@@ -1,4 +1,4 @@
-import { Loader2, Trophy } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import { type SVGProps } from 'react';
 import { useAuth } from '@/auth/AuthProvider';
 import { Button } from '@/components/ui/button';
@@ -42,8 +42,8 @@ export function LoginPage() {
       <Card className="w-full max-w-sm">
         <h1 className="sr-only">Fut do Presida</h1>
         <CardHeader className="items-center text-center">
-          <span className="mb-1 flex size-12 items-center justify-center rounded-xl border border-border bg-card text-primary">
-            <Trophy className="size-6" />
+          <span className="mb-1 flex size-12 items-center justify-center overflow-hidden rounded-xl border border-border bg-card">
+            <img src="/logo.jpg" alt="" className="size-full object-cover" />
           </span>
           <CardTitle className="text-xl font-black uppercase tracking-tight">Fut do Presida</CardTitle>
           <CardDescription>Entre para ver o ranking, as partidas e o seu perfil.</CardDescription>
