@@ -255,7 +255,7 @@ function BadgeEditor({
         dragged && 'border-primary/50 opacity-60',
       )}
     >
-      <header className="flex items-start gap-2">
+      <header className="flex flex-wrap items-start gap-2">
         <span
           draggable
           onDragStart={onDragStart}
@@ -279,25 +279,25 @@ function BadgeEditor({
           ) : null}
         </div>
 
-        <div className="flex shrink-0 items-center gap-2">
-          <div className="flex flex-col">
+        <div className="flex shrink-0 flex-wrap items-center gap-x-2 gap-y-1">
+          <div className="flex items-center">
             <button
               type="button"
               onClick={() => onMove(-1)}
               disabled={first}
-              className="text-muted-foreground transition-colors hover:text-foreground disabled:opacity-30"
+              className="flex size-11 items-center justify-center text-muted-foreground transition-colors hover:text-foreground disabled:opacity-30"
               aria-label={`Mover ${badge.name} para cima`}
             >
-              <ChevronUp className="size-3.5" />
+              <ChevronUp className="size-4" />
             </button>
             <button
               type="button"
               onClick={() => onMove(1)}
               disabled={last}
-              className="text-muted-foreground transition-colors hover:text-foreground disabled:opacity-30"
+              className="flex size-11 items-center justify-center text-muted-foreground transition-colors hover:text-foreground disabled:opacity-30"
               aria-label={`Mover ${badge.name} para baixo`}
             >
-              <ChevronDown className="size-3.5" />
+              <ChevronDown className="size-4" />
             </button>
           </div>
 
@@ -327,7 +327,7 @@ function BadgeEditor({
                 min={0}
                 value={tier.thresholdValue}
                 onChange={(event) => handleThreshold(tier.tier, event.target.value)}
-                className="h-9 text-xs"
+                className="text-base"
                 aria-label={`${meta?.label ?? tier.tier} de ${badge.name}`}
               />
             </div>

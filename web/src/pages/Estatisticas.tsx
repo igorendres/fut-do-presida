@@ -56,7 +56,7 @@ export function EstatisticasPage() {
   return (
     <div className="space-y-4">
       <h1 className="sr-only">Estatísticas</h1>
-      <div className="grid grid-cols-2 gap-2">
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
         <FilterSelect
           label="Temporada"
           color={primary.color}
@@ -129,7 +129,7 @@ function FilterSelect({ label, color, value, onValueChange, placeholder, childre
       </p>
       <Select value={value} onValueChange={onValueChange}>
         <SelectTrigger
-          className="h-10 bg-card/80 px-2 text-[11px]"
+          className="h-11 bg-card/80 px-3 text-sm"
           style={{ borderColor: teamBorderColor(color, theme) }}
         >
           <SelectValue placeholder={placeholder} />

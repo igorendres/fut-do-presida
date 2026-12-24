@@ -20,15 +20,16 @@ function SheetContent({
         className={cn(
           'fixed z-50 flex flex-col gap-4 border-border bg-card p-5 shadow-2xl transition ease-in-out data-[state=closed]:duration-200 data-[state=open]:duration-300',
           side === 'right' &&
-            'inset-y-0 right-0 h-full w-[calc(100%-1.5rem)] max-w-sm border-l data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right',
+            // Mobile: gaveta inferior com safe area. sm+: painel lateral direito.
+            'inset-x-0 bottom-0 max-h-[85dvh] rounded-t-2xl border-t pb-[max(1.25rem,env(safe-area-inset-bottom))] max-sm:data-[state=closed]:slide-out-to-bottom max-sm:data-[state=open]:slide-in-from-bottom sm:inset-y-0 sm:left-auto sm:right-0 sm:h-full sm:w-[calc(100%-1.5rem)] sm:max-w-sm sm:rounded-none sm:border-l sm:border-t-0 sm:pb-5 sm:data-[state=closed]:slide-out-to-right sm:data-[state=open]:slide-in-from-right',
           side === 'bottom' &&
-            'inset-x-0 bottom-0 max-h-[85dvh] rounded-t-2xl border-t data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom',
+            'inset-x-0 bottom-0 max-h-[85dvh] rounded-t-2xl border-t pb-[max(1.25rem,env(safe-area-inset-bottom))] data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom',
           className,
         )}
         {...props}
       >
         {children}
-        <SheetPrimitive.Close className="absolute right-4 top-4 rounded-md p-1 text-muted-foreground opacity-80 transition-opacity hover:bg-accent hover:text-foreground focus:outline-none focus:ring-2 focus:ring-ring">
+        <SheetPrimitive.Close className="absolute right-4 top-4 rounded-md p-2 text-muted-foreground opacity-80 transition-opacity hover:bg-accent hover:text-foreground focus:outline-none focus:ring-2 focus:ring-ring">
           <X className="size-4" />
           <span className="sr-only">Fechar</span>
         </SheetPrimitive.Close>

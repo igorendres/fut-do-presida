@@ -38,12 +38,12 @@ export function RankingPage() {
       <PendingStatsBanner />
 
       <Tabs value={focus} onValueChange={(value) => setFocus(value as RankingSortBy)}>
-        <TabsList className="h-11 w-full rounded-xl border-border bg-card/80 p-1">
+        <TabsList className="w-full rounded-xl border-border bg-card/80">
           {SORT_TABS.map((tab) => (
             <TabsTrigger
               key={tab.value}
               value={tab.value}
-              className="h-8 rounded-lg text-xs data-[state=active]:border data-[state=active]:border-border data-[state=active]:bg-background data-[state=active]:text-foreground sm:text-sm"
+              className="rounded-lg text-xs data-[state=active]:border data-[state=active]:border-border data-[state=active]:bg-background data-[state=active]:text-foreground sm:text-sm"
             >
               {tab.label}
             </TabsTrigger>
@@ -66,17 +66,17 @@ export function RankingPage() {
         <Table className="text-xs">
           <TableHeader>
             <TableRow className="border-border/80 hover:bg-transparent">
-              <TableHead className="h-9 w-[62%] px-0 text-left sm:w-auto">
+              <TableHead className="h-9 w-[56%] px-0 text-left sm:w-auto">
                 <span className="flex items-center gap-1.5 text-[11px] font-medium normal-case tracking-normal text-muted-foreground">
                   <Crown className="size-3.5" style={{ color: 'var(--team-secondary-ink, #DAA520)' }} aria-hidden />
-                  MVP da última partida
+                  <span className="truncate">MVP da última partida</span>
                 </span>
               </TableHead>
               {STAT_COLUMNS.map((column) => (
                 <TableHead
                   key={column}
                   className={cn(
-                    'relative h-9 w-6 px-0 text-center text-[10px] font-semibold sm:w-8',
+                    'relative h-9 w-5 px-0 text-center text-[10px] font-semibold sm:w-8 sm:text-xs',
                     column === activeColumn
                       ? 'text-foreground after:absolute after:inset-x-1 after:bottom-0 after:h-0.5 after:rounded-full after:bg-[var(--medal-1)]'
                       : 'text-muted-foreground',
@@ -166,7 +166,7 @@ function StatCell({ value, active }: { value: number; active: boolean }) {
   return (
     <TableCell
       className={cn(
-        'w-6 px-0 text-center text-[11px] tabular-nums sm:w-8 sm:text-xs',
+        'w-5 px-0 text-center text-[11px] tabular-nums sm:w-8 sm:text-xs',
         active ? 'bg-muted font-bold text-foreground' : 'font-medium text-foreground/75',
       )}
     >

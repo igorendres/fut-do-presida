@@ -52,7 +52,7 @@ export function AppShell() {
   }, [locationKey, navigationType]);
 
   return (
-    <div className="flex min-h-dvh flex-col bg-background">
+    <div className="flex min-h-dvh flex-col overflow-x-clip bg-background">
       <a
         href="#main-content"
         className="sr-only z-[100] rounded-lg border border-primary/40 bg-card px-4 py-2 text-sm font-semibold text-primary focus:not-sr-only focus:fixed focus:left-4 focus:top-4"

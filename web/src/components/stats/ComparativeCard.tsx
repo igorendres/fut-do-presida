@@ -3,6 +3,7 @@ import { TeamCrest, getTeamVisual } from '@/components/matches/TeamIdentity';
 import { useTheme } from '@/components/theme/ThemeProvider';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { readableTeamColor } from '@/lib/team-color';
+import { cn } from '@/lib/utils';
 import type { Group, Team, TeamGeneral } from '@/types/api';
 
 type ComparativeCardProps = {
@@ -69,8 +70,8 @@ function TeamHeading({ team, group, align = 'left' }: { team: Team; group: Group
   const visual = getTeamVisual(group, team);
 
   return (
-    <div className={align === 'right' ? 'flex flex-row-reverse items-center gap-1.5' : 'flex items-center gap-1.5'}>
-      <TeamCrest group={group} team={team} className="size-4" />
+    <div className={cn('flex min-w-0 items-center gap-1.5', align === 'right' && 'flex-row-reverse')}>
+      <TeamCrest group={group} team={team} className="size-4 shrink-0" />
       <span
         className="truncate text-[10px] font-bold uppercase tracking-wide"
         style={{ color: readableTeamColor(visual.color, theme) }}

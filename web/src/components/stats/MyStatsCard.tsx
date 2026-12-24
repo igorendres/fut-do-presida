@@ -82,7 +82,7 @@ export function MyStatsCard({ stats, group }: MyStatsCardProps) {
           Minhas estatísticas
         </p>
 
-        <header className="flex items-center gap-3">
+        <header className="flex flex-wrap items-center gap-3">
           <Avatar className="size-12 border border-border">
             {stats.avatarUrl ? <AvatarImage src={stats.avatarUrl} alt="" /> : null}
             <AvatarFallback className="bg-secondary text-sm font-bold">{getInitials(stats.name)}</AvatarFallback>
@@ -100,7 +100,7 @@ export function MyStatsCard({ stats, group }: MyStatsCardProps) {
             </div>
           </div>
 
-          <div className="grid grid-cols-6 gap-1">
+          <div className="grid w-full grid-cols-6 gap-1 sm:w-auto">
             {TOTALS.map((item) => (
               <div key={item.key} className="min-w-7 rounded-lg bg-secondary/70 px-1 py-1 text-center">
                 <p className="text-xs font-bold leading-none tabular-nums">{stats.totals[item.key]}</p>
@@ -121,7 +121,7 @@ export function MyStatsCard({ stats, group }: MyStatsCardProps) {
             {stats.sequence.length === 0 ? (
               <p className="text-xs text-muted-foreground">Nenhuma partida no período.</p>
             ) : (
-              <div className="flex items-center gap-1.5">
+              <div className="flex flex-wrap items-center gap-1.5">
                 {[...stats.sequence].reverse().map((entry) => {
                   const visual = getTeamVisual(group, entry.team);
                   return (

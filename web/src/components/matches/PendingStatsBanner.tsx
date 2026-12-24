@@ -43,7 +43,7 @@ export function PendingStatsBanner() {
             <VoteDialog
               matchId={match.id}
               trigger={
-                <Button size="sm" className="h-7 shrink-0 gap-1 px-2.5 text-[10px] font-bold uppercase">
+                <Button size="sm" className="shrink-0 gap-1 px-3 text-[11px] font-bold uppercase">
                   <Send className="size-3" />
                   Enviar
                 </Button>

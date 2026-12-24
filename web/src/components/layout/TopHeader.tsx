@@ -56,8 +56,12 @@ export function TopHeader({ group }: TopHeaderProps) {
 
         <div className="flex shrink-0 items-center gap-1">
           <ThemeToggle />
-          <Link to="/configuracoes" aria-label="Abrir configurações">
-            <Avatar className="size-9 border border-border">
+          <Link
+            to="/configuracoes"
+            aria-label="Abrir configurações"
+            className="flex size-11 items-center justify-center rounded-full"
+          >
+            <Avatar className="size-10 border border-border">
               {me?.avatarUrl ? <AvatarImage src={me.avatarUrl} alt="" /> : null}
               <AvatarFallback className="bg-secondary text-[11px] font-bold text-foreground">
                 {getInitials(me?.name ?? 'Fut do Presida')}

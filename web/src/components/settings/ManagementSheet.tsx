@@ -57,7 +57,7 @@ export function ManagementSheet({ open, onOpenChange }: ManagementSheetProps) {
                 type="button"
                 variant="ghost"
                 size="icon"
-                className="size-8 shrink-0"
+                className="size-11 shrink-0"
                 onClick={group.reload}
                 aria-label="Tentar carregar o grupo novamente"
               >

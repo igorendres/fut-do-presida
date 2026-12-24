@@ -275,7 +275,7 @@ export function PartidaEditarPage() {
                   type="button"
                   onClick={() => handleStatusClick(option.status)}
                   disabled={busy !== null}
-                  className={`flex flex-col items-center gap-0.5 rounded-lg border px-1 py-2 text-center transition-colors ${
+                  className={`flex min-h-11 flex-col items-center gap-0.5 rounded-lg border px-1 py-2 text-center transition-colors ${
                     active
                       ? 'border-primary bg-primary/15 text-primary'
                       : 'border-border bg-secondary/30 text-muted-foreground hover:border-primary/40 hover:text-foreground'
@@ -347,13 +347,13 @@ export function PartidaEditarPage() {
         {/* Times */}
         {teamsEditable ? (
           <section className="rounded-xl border border-border bg-card/60 p-3">
-            <div className="mb-2 flex items-center justify-between gap-2">
+            <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
               <p className="text-[11px] font-bold uppercase tracking-wide text-muted-foreground">
                 Times ({primaryLineup.length} x {secondaryLineup.length})
               </p>
               <div className="flex items-center gap-2">
                 <Select value={teamSize} onValueChange={setTeamSize}>
-                  <SelectTrigger className="h-8 w-[104px] text-xs">
+                  <SelectTrigger className="h-11 w-[132px] text-sm">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -394,7 +394,7 @@ export function PartidaEditarPage() {
               </p>
             ) : null}
 
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               <TeamBoard
                 teamName={primaryName}
                 teamColor={primaryColor}

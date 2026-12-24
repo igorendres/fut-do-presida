@@ -38,7 +38,7 @@ export function GoalkeepersCard({ goalkeepers, group }: GoalkeepersCardProps) {
                 >
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-xs font-semibold">{goalkeeper.player.name}</p>
-                    <div className="mt-1 flex items-center gap-1.5">
+                    <div className="mt-1 flex flex-wrap items-center gap-1.5">
                       <Pill
                         label={primaryInitial}
                         value={goalkeeper.byTeam.PRIMARY.goalsConceded}

@@ -217,7 +217,7 @@ export function VoteDialog({ matchId, trigger }: VoteDialogProps) {
                             min={0}
                             value={line.goals}
                             onChange={(event) => changeStat(entry.player.id, 'goals', event.target.value)}
-                            className="h-8 w-14 px-2 text-center text-xs"
+                            className="w-16 text-center text-base"
                             aria-label={`Gols de ${entry.player.name}`}
                           />
                         </div>
@@ -228,7 +228,7 @@ export function VoteDialog({ matchId, trigger }: VoteDialogProps) {
                             min={0}
                             value={line.assists}
                             onChange={(event) => changeStat(entry.player.id, 'assists', event.target.value)}
-                            className="h-8 w-14 px-2 text-center text-xs"
+                            className="w-16 text-center text-base"
                             aria-label={`Assistências de ${entry.player.name}`}
                           />
                         </div>

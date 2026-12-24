@@ -242,7 +242,7 @@ function TeamEditor({ title, draft, onChange, fileInputRef, processing, onPickLo
             <Input
               value={draft.color}
               maxLength={7}
-              className="w-28 font-mono text-xs uppercase"
+              className="w-32 font-mono text-base uppercase"
               onChange={(event) => onChange({ ...draft, color: event.target.value })}
               aria-label={`Código hex do ${title}`}
             />

@@ -119,6 +119,14 @@
     @apply bg-background text-foreground antialiased;
     min-height: 100dvh;
     font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+
+    /* Corta estouro horizontal sem criar scroll container: o overflow do body é
+       propagado para a viewport, então `position: sticky` do TopHeader continua
+       funcionando (diferente de aplicar em html ou em um wrapper interno).
+       `clip` evita a barra de rolagem horizontal; `hidden` é o fallback p/ browsers
+       antigos que não suportam `clip`. */
+    overflow-x: hidden;
+    overflow-x: clip;
   }
 
   ::selection {

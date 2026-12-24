@@ -102,7 +102,7 @@ function PresencePanel({ match, onUpdated }: PresencePanelProps) {
 
   return (
     <div className="rounded-xl border border-border/60 bg-background/40 p-3">
-      <div className="mb-2 flex items-center justify-between gap-2">
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
         <span className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wide text-muted-foreground">
           <Users className="size-3.5" />
           Presença ({match.presence.length})
@@ -111,7 +111,7 @@ function PresencePanel({ match, onUpdated }: PresencePanelProps) {
           <Button
             size="sm"
             variant={confirmed ? 'secondary' : 'default'}
-            className="h-7 gap-1.5 px-2.5 text-[11px]"
+            className="gap-1.5 px-3 text-[11px]"
             onClick={() => void togglePresence()}
             disabled={pending}
           >
@@ -202,7 +202,8 @@ type LineupRowProps = {
 
 function LineupRow({ entry, isMvp, isAntiMvp, crownColor }: LineupRowProps) {
   return (
-    <li className={cn('flex items-center justify-between gap-1.5', isAntiMvp && 'opacity-60')}>
+    <li className={cn('flex min-w-0 flex-col gap-0.5', isAntiMvp && 'opacity-60')}>
+      {/* Linha 1: avatar + nome + coroa — nome sempre com espaço para truncar. */}
       <div className="flex min-w-0 items-center gap-1.5">
         <Avatar className={cn('size-5 shrink-0 border', isMvp ? 'border-primary/60' : 'border-border')}>
           {entry.player.avatarUrl ? <AvatarImage src={entry.player.avatarUrl} alt="" /> : null}
@@ -210,34 +211,39 @@ function LineupRow({ entry, isMvp, isAntiMvp, crownColor }: LineupRowProps) {
             {getInitials(entry.player.name)}
           </AvatarFallback>
         </Avatar>
-        <div className="flex min-w-0 flex-col leading-tight">
-          <span className="flex min-w-0 items-center gap-1">
-            <span className="truncate text-[10px] font-medium" title={entry.player.name}>
-              {entry.player.name}
-            </span>
-            {isMvp ? <Crown className="size-2.5 shrink-0" style={{ color: crownColor }} aria-label="MVP" /> : null}
+        <span className="flex min-w-0 items-center gap-1">
+          <span className="truncate text-[11px] font-medium" title={entry.player.name}>
+            {entry.player.name}
           </span>
-          <span className="truncate text-[8px] font-medium uppercase tracking-wide text-muted-foreground">
-            {entry.player.position}
-            {entry.isGoalkeeper ? <span className="text-tint-sky"> · GK</span> : null}
-          </span>
-        </div>
+          {isMvp ? <Crown className="size-3 shrink-0" style={{ color: crownColor }} aria-label="MVP" /> : null}
+        </span>
       </div>
 
-      <div className="flex shrink-0 items-center gap-0.5">
-        {entry.goals > 0 ? (
-          <span className="flex items-center gap-0.5 rounded bg-primary/15 px-1 py-0.5 text-[8px] font-bold text-primary" title="Gols">
-            <Goal className="size-2.5" />x{entry.goals}
-          </span>
-        ) : null}
-        {entry.assists > 0 ? (
-          <span
-            className="flex items-center gap-0.5 rounded bg-secondary px-1 py-0.5 text-[8px] font-bold text-muted-foreground"
-            title="Assistências"
-          >
-            <HandHelping className="size-2.5" />x{entry.assists}
-          </span>
-        ) : null}
+      {/* Linha 2: posição + badge GK + contadores x1/x3 — nada disputa largura com o nome. */}
+      <div className="flex min-w-0 items-center justify-between gap-1 pl-[26px]">
+        <span className="min-w-0 truncate text-[9px] font-medium uppercase tracking-wide text-muted-foreground">
+          {entry.player.position}
+          {entry.isGoalkeeper ? <span className="text-tint-sky"> · GK</span> : null}
+        </span>
+
+        <span className="flex shrink-0 items-center gap-0.5">
+          {entry.goals > 0 ? (
+            <span
+              className="flex items-center gap-0.5 rounded bg-primary/15 px-1 py-0.5 text-[9px] font-bold text-primary"
+              title="Gols"
+            >
+              <Goal className="size-2.5" />x{entry.goals}
+            </span>
+          ) : null}
+          {entry.assists > 0 ? (
+            <span
+              className="flex items-center gap-0.5 rounded bg-secondary px-1 py-0.5 text-[9px] font-bold text-muted-foreground"
+              title="Assistências"
+            >
+              <HandHelping className="size-2.5" />x{entry.assists}
+            </span>
+          ) : null}
+        </span>
       </div>
     </li>
   );
@@ -248,7 +254,7 @@ function Chronicle({ text }: { text: string }) {
 
   return (
     <Collapsible open={open} onOpenChange={setOpen} className="rounded-xl border border-border/60 bg-background/40">
-      <CollapsibleTrigger className="flex w-full items-center justify-between gap-2 px-3 py-2 text-[10px] font-bold uppercase tracking-wide text-muted-foreground transition-colors hover:text-foreground">
+      <CollapsibleTrigger className="flex min-h-11 w-full items-center justify-between gap-2 px-3 py-2 text-[10px] font-bold uppercase tracking-wide text-muted-foreground transition-colors hover:text-foreground">
         Crônica da pelada
         <ChevronDown className={cn('size-3.5 transition-transform', open && 'rotate-180')} />
       </CollapsibleTrigger>

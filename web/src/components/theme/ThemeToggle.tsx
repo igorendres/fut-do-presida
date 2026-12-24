@@ -21,7 +21,7 @@ export function ThemeToggle({ className }: ThemeToggleProps) {
       onClick={toggleTheme}
       aria-label={label}
       title={label}
-      className={cn('size-9 shrink-0 rounded-xl', className)}
+      className={cn('size-11 shrink-0 rounded-xl', className)}
     >
       <Icon
         key={isDark ? 'dark' : 'light'}
