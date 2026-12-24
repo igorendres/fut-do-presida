@@ -3,6 +3,23 @@ import { PrismaClient, type Match, type Player, type Season } from '@prisma/clie
 
 const prisma = new PrismaClient();
 
+// Guard: seed APAGA o banco inteiro (clearDatabase). Só roda em localhost;
+// contra banco remoto exige SEED_ALLOW_REMOTE=1 explícito.
+function assertSeedTargetIsSafe() {
+  const url = process.env.DATABASE_URL ?? '';
+  const host = url.match(/^postgres(?:ql)?:\/\/[^@/]*@?([^/:?]+)/)?.[1] ?? 'desconhecido';
+  const isLocal = host === 'localhost' || host === '127.0.0.1' || host === '::1';
+
+  if (isLocal || process.env.SEED_ALLOW_REMOTE === '1') {
+    return;
+  }
+
+  console.error(`[seed] BLOQUEADO — DATABASE_URL aponta para "${host}". Seed apaga TODOS os dados.`);
+  console.error('[seed] Backup primeiro: npm run db:backup');
+  console.error('[seed] Para forçar (só se tiver certeza): SEED_ALLOW_REMOTE=1 npm run db:seed');
+  process.exit(1);
+}
+
 const GROUP_NAME = 'Fut do Presida';
 
 type PlayerSeed = {
@@ -355,6 +372,7 @@ async function createBadges(groupId: string) {
 }
 
 async function main() {
+  assertSeedTargetIsSafe();
   await clearDatabase();
 
   const group = await prisma.group.create({
