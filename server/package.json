@@ -12,6 +12,8 @@
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate deploy",
     "db:seed": "prisma db seed",
+    "db:backup": "tsx scripts/backup-db.ts",
+    "db:restore": "tsx scripts/restore-db.ts",
     "db:import": "tsx prisma/import-real-data.ts",
     "db:studio": "prisma studio",
     "db:setup": "npm run db:migrate && npm run db:seed"

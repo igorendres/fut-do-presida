@@ -6,6 +6,7 @@ build/
 *.log
 server/prisma/*.db
 server/prisma/*.db-journal
+server/prisma/backups/
 .DS_Store
 .vscode/
 .idea/
