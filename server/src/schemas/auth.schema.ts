@@ -2,8 +2,8 @@ import { z } from 'zod';
 import { nameSchema } from './common.js';
 
 // Cadastro inicial: exatamente 4 campos (nome, apelido, e-mail, posição).
-// E-mail vem do token Google (não do corpo) e posição é o subconjunto do app.
-export const ONBOARDING_POSITIONS = ['GOL', 'ZAG', 'LAT', 'MEI', 'ATA'] as const;
+// E-mail vem do token Google (não do corpo); posição = lista completa do app.
+export const ONBOARDING_POSITIONS = ['GOL', 'ZAG', 'LAT', 'VOL', 'MEI', 'ATA'] as const;
 
 export const onboardingSchema = z.object({
   name: nameSchema,

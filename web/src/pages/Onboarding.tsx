@@ -17,6 +17,7 @@ const ONBOARDING_POSITIONS = [
   { value: 'GOL', label: 'Goleiro' },
   { value: 'ZAG', label: 'Zagueiro' },
   { value: 'LAT', label: 'Lateral' },
+  { value: 'VOL', label: 'Volante' },
   { value: 'MEI', label: 'Meia' },
   { value: 'ATA', label: 'Atacante' },
 ] as const;
@@ -24,7 +25,7 @@ const ONBOARDING_POSITIONS = [
 const onboardingSchema = z.object({
   name: z.string().trim().min(2, 'Nome muito curto').max(80, 'Nome muito longo'),
   nickname: z.string().trim().min(2, 'Apelido muito curto').max(40, 'Apelido muito longo'),
-  position: z.enum(['GOL', 'ZAG', 'LAT', 'MEI', 'ATA'], { message: 'Selecione sua posição' }),
+  position: z.enum(['GOL', 'ZAG', 'LAT', 'VOL', 'MEI', 'ATA'], { message: 'Selecione sua posição' }),
 });
 
 type OnboardingValues = z.infer<typeof onboardingSchema>;
