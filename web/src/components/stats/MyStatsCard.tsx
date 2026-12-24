@@ -1,12 +1,16 @@
 import {
   BarChart3,
+  BrickWall,
   Crown,
+  Dog,
+  Flame,
+  Footprints,
   Hand,
-  Shield,
   ShieldCheck,
   Sparkles,
   Target,
   Trophy,
+  UserX,
   type LucideIcon,
 } from 'lucide-react';
 import { getTeamVisual } from '@/components/matches/TeamIdentity';
@@ -34,13 +38,19 @@ const POSITION_STYLES: Record<string, string> = {
   ATA: 'border-destructive/30 bg-destructive/10 text-destructive',
 };
 
+// Chave = metric (BadgeDefinition.ruleType) retornada pela API.
 const ACHIEVEMENT_ICONS: Record<string, LucideIcon> = {
-  ILUMINADO: Sparkles,
-  ARTILHEIRO: Target,
-  GARCOM: Hand,
-  MURO: ShieldCheck,
-  XERIFE: Shield,
-  CRAQUE_DA_PELADA: Crown,
+  goals: Target,
+  assists: Hand,
+  matches: Footprints,
+  wins: Trophy,
+  mvps: Crown,
+  bestGoals: Sparkles,
+  goalsConcededAsGk: ShieldCheck,
+  unbeatenStreak: Flame,
+  antiMvps: UserX,
+  defensiveWins: Dog,
+  cleanSheetsGk: BrickWall,
 };
 
 const RESULT_STYLES: Record<'V' | 'E' | 'D', string> = {

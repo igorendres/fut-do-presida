@@ -39,7 +39,17 @@ type BadgeSeed = {
   name: string;
   scope: 'SEASON' | 'CAREER';
   description: string;
-  ruleType: 'goals' | 'assists' | 'matches' | 'wins' | 'mvps' | 'bestGoals';
+  ruleType:
+    | 'goals'
+    | 'assists'
+    | 'matches'
+    | 'wins'
+    | 'mvps'
+    | 'bestGoals'
+    | 'unbeatenStreak'
+    | 'antiMvps'
+    | 'defensiveWins'
+    | 'cleanSheetsGk';
   tiers: [number, number, number, number, number];
 };
 
@@ -200,6 +210,34 @@ const BADGES: BadgeSeed[] = [
     description: 'Gols em uma única partida.',
     ruleType: 'bestGoals',
     tiers: [1, 2, 3, 4, 5],
+  },
+  {
+    name: 'Invencibilidade',
+    scope: 'SEASON',
+    description: 'Maior sequência de partidas sem derrota.',
+    ruleType: 'unbeatenStreak',
+    tiers: [2, 4, 6, 10, 15],
+  },
+  {
+    name: 'Freguês do Bola Murcha',
+    scope: 'SEASON',
+    description: 'Vezes eleito MVP Inverso (pior da partida).',
+    ruleType: 'antiMvps',
+    tiers: [1, 2, 4, 7, 10],
+  },
+  {
+    name: 'Cão de Guarda',
+    scope: 'SEASON',
+    description: 'Vitórias na defesa (ZAG/LAT) com placar elástico ou defesa sólida.',
+    ruleType: 'defensiveWins',
+    tiers: [2, 5, 10, 20, 35],
+  },
+  {
+    name: 'Muralha',
+    scope: 'SEASON',
+    description: 'Jogos como goleiro sem sofrer gols.',
+    ruleType: 'cleanSheetsGk',
+    tiers: [1, 3, 6, 12, 20],
   },
 ];
 

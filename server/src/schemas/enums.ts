@@ -15,6 +15,10 @@ export const BADGE_RULE_TYPES = [
   'mvps',
   'bestGoals',
   'goalsConcededAsGk',
+  'unbeatenStreak',
+  'antiMvps',
+  'defensiveWins',
+  'cleanSheetsGk',
 ] as const;
 
 export const playerPositionSchema = z.enum(PLAYER_POSITIONS);

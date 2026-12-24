@@ -35,7 +35,16 @@ type PlayerMetrics = {
   mvps: number;
   bestGoals: number;
   goalsConcededAsGk: number;
+  unbeatenStreak: number;
+  antiMvps: number;
+  defensiveWins: number;
+  cleanSheetsGk: number;
 };
+
+// Critérios das badges defensivas (fut7: placar costuma ser alto).
+const DEFENSIVE_POSITIONS: string[] = ['ZAG', 'LAT'];
+const SOLID_DEFENSE_MAX_CONCEDED = 3;
+const ELASTIC_WIN_MIN_GOAL_DIFF = 4;
 
 function emptyTeamGeneral(): TeamGeneral {
   return {
@@ -63,6 +72,23 @@ function applyResult(tally: IndividualTally, result: MatchResult) {
   } else {
     tally.losses += 1;
   }
+}
+
+// Maior sequência sem derrota (V ou E) em ordem cronológica.
+function maxUnbeatenStreak(sequence: Array<{ result: MatchResult }>): number {
+  let current = 0;
+  let best = 0;
+
+  for (const entry of [...sequence].reverse()) {
+    if (entry.result === 'D') {
+      current = 0;
+      continue;
+    }
+    current += 1;
+    best = Math.max(best, current);
+  }
+
+  return best;
 }
 
 function monthRange(month: string): { gte: Date; lt: Date } {
@@ -181,6 +207,10 @@ async function buildIndividualStats(playerId: string, seasonId: string, groupId:
     mvps: 0,
     bestGoals: 0,
     goalsConcededAsGk: 0,
+    unbeatenStreak: 0,
+    antiMvps: 0,
+    defensiveWins: 0,
+    cleanSheetsGk: 0,
   };
   const byTeam: Record<Team, IndividualTally> = {
     PRIMARY: emptyTally(),
@@ -233,6 +263,21 @@ async function buildIndividualStats(playerId: string, seasonId: string, groupId:
       metrics.wins += 1;
     }
 
+    const teamGoalsFor = team === 'PRIMARY' ? match.whiteScore : match.blackScore;
+    const teamGoalsAgainst = team === 'PRIMARY' ? match.blackScore : match.whiteScore;
+    const goalDiff = teamGoalsFor - teamGoalsAgainst;
+    const solidDefense = teamGoalsAgainst <= SOLID_DEFENSE_MAX_CONCEDED;
+    const elasticWin = goalDiff >= ELASTIC_WIN_MIN_GOAL_DIFF;
+
+    if (result === 'V' && DEFENSIVE_POSITIONS.includes(player.position) && (solidDefense || elasticWin)) {
+      metrics.defensiveWins += 1;
+    }
+
+    const playedAsGoalkeeper = entry.isGoalkeeper || player.position === 'GOL';
+    if (playedAsGoalkeeper && entry.goalsConcededAsGk === 0) {
+      metrics.cleanSheetsGk += 1;
+    }
+
     sequence.push({
       matchId: match.id,
       date: match.date,
@@ -244,6 +289,8 @@ async function buildIndividualStats(playerId: string, seasonId: string, groupId:
   }
 
   metrics.mvps = matches.filter((match) => match.mvpPlayerId === playerId).length;
+  metrics.antiMvps = matches.filter((match) => match.antiMvpPlayerId === playerId).length;
+  metrics.unbeatenStreak = maxUnbeatenStreak(sequence);
 
   const badges = await badgeRepository.findActiveByGroup(groupId);
 

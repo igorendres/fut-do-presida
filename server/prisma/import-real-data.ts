@@ -76,6 +76,10 @@ const DEFAULT_BADGES: ImportBadge[] = [
   { name: 'Vencedor', scope: 'CAREER', description: 'Vitórias conquistadas pelo grupo.', ruleType: 'wins', tiers: tierList([1, 5, 15, 30, 60]) },
   { name: 'Craque da Pelada', scope: 'SEASON', description: 'Vezes eleito MVP da partida.', ruleType: 'mvps', tiers: tierList([1, 2, 5, 10, 20]) },
   { name: 'Iluminado', scope: 'SEASON', description: 'Gols em uma única partida.', ruleType: 'bestGoals', tiers: tierList([1, 2, 3, 4, 5]) },
+  { name: 'Invencibilidade', scope: 'SEASON', description: 'Maior sequência de partidas sem derrota.', ruleType: 'unbeatenStreak', tiers: tierList([2, 4, 6, 10, 15]) },
+  { name: 'Freguês do Bola Murcha', scope: 'SEASON', description: 'Vezes eleito MVP Inverso (pior da partida).', ruleType: 'antiMvps', tiers: tierList([1, 2, 4, 7, 10]) },
+  { name: 'Cão de Guarda', scope: 'SEASON', description: 'Vitórias na defesa (ZAG/LAT) com placar elástico ou defesa sólida.', ruleType: 'defensiveWins', tiers: tierList([2, 5, 10, 20, 35]) },
+  { name: 'Muralha', scope: 'SEASON', description: 'Jogos como goleiro sem sofrer gols.', ruleType: 'cleanSheetsGk', tiers: tierList([1, 3, 6, 12, 20]) },
 ];
 
 function tierList(values: number[]) {
